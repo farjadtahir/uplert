@@ -619,8 +619,38 @@ abstract class AppLocalizations {
   /// No description provided for @localOperator.
   ///
   /// In en, this message translates to:
-  /// **'Operator'**
+  /// **'Administrator'**
   String get localOperator;
+
+  /// No description provided for @displayName.
+  ///
+  /// In en, this message translates to:
+  /// **'Display name'**
+  String get displayName;
+
+  /// No description provided for @displayNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Administrator'**
+  String get displayNameHint;
+
+  /// No description provided for @editDisplayName.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit display name'**
+  String get editDisplayName;
+
+  /// No description provided for @tapToEditDisplayName.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to change display name'**
+  String get tapToEditDisplayName;
+
+  /// No description provided for @displayNameUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Display name updated'**
+  String get displayNameUpdated;
 
   /// No description provided for @passcodeProtected.
   ///

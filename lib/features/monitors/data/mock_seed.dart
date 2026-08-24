@@ -42,7 +42,7 @@ class MockSeed {
       user: AuthUser(
         id: 'user_demo',
         email: 'demo@uplert.app',
-        name: 'Demo Operator',
+        name: 'Administrator',
         plan: 'pro',
         monitorLimit: 500,
         monitorUsage: monitorCount,

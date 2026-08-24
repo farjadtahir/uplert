@@ -64,7 +64,7 @@ class PasscodeService {
 
   Future<void> setPasscode(String passcode) async {
     if (!_isValid(passcode)) {
-      throw PasscodeFailure('Passcode must be 4 or 6 digits.');
+      throw PasscodeFailure('Passcode must be 6 digits.');
     }
     final salt = _generateSalt();
     final hash = _deriveHash(passcode, salt);
@@ -105,7 +105,7 @@ class PasscodeService {
   }
 
   bool _isValid(String passcode) {
-    if (passcode.length != 4 && passcode.length != 6) return false;
+    if (passcode.length != 6) return false;
     return RegExp(r'^\d+$').hasMatch(passcode);
   }
 

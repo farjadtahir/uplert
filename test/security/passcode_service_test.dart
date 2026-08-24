@@ -20,6 +20,7 @@ void main() {
 
     test('rejects invalid passcode lengths', () async {
       expect(() => service.setPasscode('12'), throwsA(isA<PasscodeFailure>()));
+      expect(() => service.setPasscode('1234'), throwsA(isA<PasscodeFailure>()));
       expect(() => service.setPasscode('12345'), throwsA(isA<PasscodeFailure>()));
     });
   });

@@ -62,7 +62,7 @@ Documented decisions for Phase 1 defaults. Update this file when assumptions cha
 
 ## Phase 6 (security settings)
 
-30. **Security settings screen** — change passcode, biometric toggle, auto-lock timing, privacy toggles (stored locally; platform hardening hooks deferred).
+30. **Security settings screen** — change passcode (6-digit only), biometric toggle, auto-lock timing, privacy toggles (stored locally; platform hardening hooks deferred). Display name defaults to “Administrator” and can be edited from Settings.
 31. **Biometric unlock** — `local_auth` on unlock screen when enabled in settings; passcode fallback always available.
 32. **Auto-lock** — `AppLifecycleLock` signs out when background duration exceeds `AutoLockTiming`.
 33. **Failed attempts** — exponential lockout after 5 failures; optional passcode wipe after 10 when `wipeAfterTenFailedAttempts` is enabled.

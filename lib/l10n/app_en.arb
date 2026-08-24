@@ -107,7 +107,12 @@
   "comingSoon": "Soon",
   "settingsGeneral": "General",
   "localInstance": "Local self-hosted instance",
-  "localOperator": "Operator",
+  "localOperator": "Administrator",
+  "displayName": "Display name",
+  "displayNameHint": "Administrator",
+  "editDisplayName": "Edit display name",
+  "tapToEditDisplayName": "Tap to change display name",
+  "displayNameUpdated": "Display name updated",
   "passcodeProtected": "Protected by device passcode",
   "refreshInterval": "Refresh every {seconds}s",
   "@refreshInterval": {

@@ -25,6 +25,7 @@ import '../notifications/push_transport_factory.dart';
 import '../notifications/notification_bootstrap.dart';
 import '../notifications/notification_coordinator.dart';
 import '../notifications/notification_permission_service.dart';
+import '../theme/theme_controller.dart';
 
 final passcodeServiceProvider = Provider<PasscodeService>((ref) {
   return PasscodeService();
@@ -46,6 +47,7 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) {
   return MockAuthRepository(
     ref.watch(mockSeedProvider),
     ref.watch(passcodeServiceProvider),
+    prefs: ref.watch(sharedPreferencesProvider),
   );
 });
 

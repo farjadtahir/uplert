@@ -122,7 +122,9 @@ class _ChangePasscodeScreenState extends ConsumerState<ChangePasscodeScreen> {
               ),
               SizedBox(height: tokens.space6),
               PasscodeKeypad(
-                length: auth.passcodeLength,
+                length: _step == _ChangePasscodeStep.current
+                    ? auth.passcodeLength
+                    : 6,
                 digits: _digits,
                 enabled: !_submitting,
                 error: _shake,

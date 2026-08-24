@@ -1,17 +1,46 @@
 import 'dart:async';
 
+import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../../core/security/passcode_service.dart';
 import '../domain/auth_repository.dart';
 import '../domain/auth_session.dart';
 import '../../monitors/data/mock_seed.dart';
 
 class MockAuthRepository implements AuthRepository {
-  MockAuthRepository(this._seed, this._passcodeService);
+  MockAuthRepository(
+    this._seed,
+    this._passcodeService, {
+    SharedPreferences? this._prefs,
+  }) {
+    _applyStoredDisplayName();
+  }
+
+  static const _displayNameKey = 'display_name';
+  static const defaultDisplayName = 'Administrator';
 
   final MockSeed _seed;
   final PasscodeService _passcodeService;
+  final SharedPreferences? _prefs;
   AuthSession? _session;
   final _controller = StreamController<AuthSession?>.broadcast();
+
+  void _applyStoredDisplayName() {
+    final name = _prefs?.getString(_displayNameKey)?.trim();
+    if (name == null || name.isEmpty) {
+      _seed.session = _seed.session.copyWith(
+        user: _seed.session.user.copyWith(name: defaultDisplayName),
+      );
+      return;
+    }
+    _seed.session = _seed.session.copyWith(
+      user: _seed.session.user.copyWith(name: name),
+    );
+  }
+
+  AuthSession _sessionWithCurrentUser(AuthSession base) {
+    return base.copyWith(user: _seed.session.user);
+  }
 
   @override
   Future<AuthSession?> restoreSession() async {
@@ -48,7 +77,7 @@ class MockAuthRepository implements AuthRepository {
     if (!valid) {
       throw AuthFailure('Incorrect passcode.');
     }
-    _session = _seed.session;
+    _session = _sessionWithCurrentUser(_seed.session);
     _controller.add(_session);
     return _session!;
   }
@@ -59,9 +88,25 @@ class MockAuthRepository implements AuthRepository {
     if (!await hasPasscode()) {
       throw AuthFailure('Passcode is not configured.');
     }
-    _session = _seed.session;
+    _session = _sessionWithCurrentUser(_seed.session);
     _controller.add(_session);
     return _session!;
+  }
+
+  @override
+  Future<void> updateDisplayName(String name) async {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) {
+      throw AuthFailure('Display name cannot be empty.');
+    }
+    await _prefs?.setString(_displayNameKey, trimmed);
+    _seed.session = _seed.session.copyWith(
+      user: _seed.session.user.copyWith(name: trimmed),
+    );
+    if (_session != null) {
+      _session = _sessionWithCurrentUser(_session!);
+      _controller.add(_session);
+    }
   }
 
   @override

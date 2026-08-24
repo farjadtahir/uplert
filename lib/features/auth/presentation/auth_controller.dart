@@ -163,6 +163,26 @@ class AuthController extends ChangeNotifier {
     }
   }
 
+  Future<bool> updateDisplayName(String name) async {
+    _error = null;
+    notifyListeners();
+    try {
+      await _ref.read(authRepositoryProvider).updateDisplayName(name);
+      final current = _session;
+      if (current != null) {
+        _session = current.copyWith(
+          user: current.user.copyWith(name: name.trim()),
+        );
+      }
+      notifyListeners();
+      return true;
+    } catch (e) {
+      _error = e.toString();
+      notifyListeners();
+      return false;
+    }
+  }
+
   Future<void> disablePasscode(String current) async {
     final valid = await _ref.read(passcodeServiceProvider).verify(current);
     if (!valid) {

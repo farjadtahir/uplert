@@ -290,7 +290,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get localInstance => 'Local self-hosted instance';
 
   @override
-  String get localOperator => 'Operator';
+  String get localOperator => 'Administrator';
+
+  @override
+  String get displayName => 'Display name';
+
+  @override
+  String get displayNameHint => 'Administrator';
+
+  @override
+  String get editDisplayName => 'Edit display name';
+
+  @override
+  String get tapToEditDisplayName => 'Tap to change display name';
+
+  @override
+  String get displayNameUpdated => 'Display name updated';
 
   @override
   String get passcodeProtected => 'Protected by device passcode';

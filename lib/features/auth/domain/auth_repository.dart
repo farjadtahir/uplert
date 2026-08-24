@@ -17,6 +17,8 @@ abstract class AuthRepository {
 
   Future<AuthSession> unlockWithBiometrics();
 
+  Future<void> updateDisplayName(String name);
+
   Future<void> signOut({bool everywhere = false});
 
   Stream<AuthSession?> watchSession();

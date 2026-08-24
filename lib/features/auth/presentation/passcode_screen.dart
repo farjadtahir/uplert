@@ -233,7 +233,7 @@ class _PasscodeScreenState extends ConsumerState<PasscodeScreen> {
               ),
               SizedBox(height: tokens.space6),
               PasscodeKeypad(
-                length: auth.passcodeLength,
+                length: auth.needsPasscodeSetup ? 6 : auth.passcodeLength,
                 digits: _digits,
                 enabled: !_submitting && !auth.isLockedOut,
                 error: _shake,

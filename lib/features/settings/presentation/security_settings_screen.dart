@@ -95,39 +95,12 @@ class _SecuritySettingsScreenState extends ConsumerState<SecuritySettingsScreen>
                   SettingsNavTile(
                     icon: Icons.pin_outlined,
                     title: l10n.changePasscode,
-                    subtitle: l10n.passcodeLengthLabel(auth.passcodeLength),
+                    subtitle: l10n.passcodeLengthLabel(6),
                     onTap: auth.needsPasscodeSetup
                         ? null
                         : () => context.push(Routes.changePasscode),
                   ),
                 ],
-              ),
-              SizedBox(height: tokens.space4),
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: tokens.space1),
-                child: Text(
-                  l10n.passcodeLength,
-                  style: Theme.of(context).textTheme.labelLarge,
-                ),
-              ),
-              SizedBox(height: tokens.space2),
-              SegmentedButton<int>(
-                segments: const [
-                  ButtonSegment(value: 4, label: Text('4')),
-                  ButtonSegment(value: 6, label: Text('6')),
-                ],
-                selected: {settings.passcodeLength},
-                onSelectionChanged: auth.needsPasscodeSetup
-                    ? (_) {}
-                    : (value) {
-                        if (value.first == auth.passcodeLength) return;
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(l10n.changePasscodeToUpdateLength),
-                          ),
-                        );
-                        context.push(Routes.changePasscode);
-                      },
               ),
               SizedBox(height: tokens.space5),
               SettingsSectionCard(
