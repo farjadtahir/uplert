@@ -1,0 +1,73 @@
+name: uplert
+description: Website and service uptime monitoring client for iOS and Android.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+
+  # State
+  flutter_riverpod: ^2.6.1
+  riverpod_annotation: ^2.6.1
+
+  # Routing
+  go_router: ^15.1.2
+
+  # Networking
+  dio: ^5.8.0+1
+
+  # Persistence
+  drift: ^2.26.1
+  drift_flutter: ^0.2.4
+  sqlite3_flutter_libs: ^0.5.32
+  flutter_secure_storage: ^9.2.4
+  shared_preferences: ^2.5.3
+  path_provider: ^2.1.5
+  path: ^1.9.1
+
+  # Charts
+  fl_chart: ^0.71.0
+
+  # Auth / biometrics (wired in later phases)
+  local_auth: ^2.3.0
+
+  # Notifications (wired in phase 5)
+  flutter_local_notifications: ^19.2.1
+  firebase_core: ^3.13.1
+  firebase_messaging: ^15.2.6
+
+  # Models
+  freezed_annotation: ^3.0.0
+  json_annotation: ^4.9.0
+  equatable: ^2.0.7
+  uuid: ^4.5.1
+  collection: ^1.19.1
+  intl: any
+  crypto: ^3.0.6
+  connectivity_plus: ^6.1.4
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  build_runner: ^2.4.15
+  riverpod_generator: ^2.6.5
+  freezed: ^3.0.6
+  json_serializable: ^6.9.5
+  drift_dev: ^2.26.1
+  mocktail: ^1.0.4
+
+flutter:
+  uses-material-design: true
+  generate: true
+
+  assets:
+    - assets/sounds/

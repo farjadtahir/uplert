@@ -1,0 +1,114 @@
+{
+  "@@locale": "en",
+  "appName": "Uplert",
+  "navDashboard": "Dashboard",
+  "navIncidents": "Incidents",
+  "navAnalytics": "Analytics",
+  "navAlerts": "Alerts",
+  "navSettings": "Settings",
+  "statusUp": "Up",
+  "statusDown": "Down",
+  "statusDegraded": "Degraded",
+  "statusPaused": "Paused",
+  "statusMaintenance": "Maintenance",
+  "statusUnknown": "Unknown",
+  "priorityCritical": "Critical",
+  "priorityHigh": "High",
+  "priorityNormal": "Normal",
+  "priorityLow": "Low",
+  "signOut": "Sign out",
+  "continueLabel": "Continue",
+  "retry": "Retry",
+  "cancel": "Cancel",
+  "save": "Save",
+  "delete": "Delete",
+  "edit": "Edit",
+  "search": "Search",
+  "filterAll": "All",
+  "pullToRefresh": "Pull to refresh",
+  "lastUpdated": "Last updated {time}",
+  "@lastUpdated": {
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+  "offlineBanner": "You're offline. Showing cached data.",
+  "emptyMonitorsTitle": "No monitors yet",
+  "emptyMonitorsBody": "Add your first monitor to start tracking uptime.",
+  "emptyMonitorsAction": "Add monitor",
+  "errorGenericTitle": "Something went wrong",
+  "errorGenericBody": "We couldn't load this data. Check your connection and try again.",
+  "monitorsCount": "{count, plural, =0{No monitors} one{1 monitor} other{{count} monitors}}",
+  "@monitorsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "availability": "Availability",
+  "responseTime": "Response time",
+  "uptime": "Uptime",
+  "checkNow": "Check now",
+  "pause": "Pause",
+  "resume": "Resume",
+  "muteOneHour": "Mute 1 hour",
+  "acknowledge": "Acknowledge",
+  "view": "View",
+  "totalMonitors": "Total",
+  "mockModeBanner": "Mock data mode",
+  "welcomeTitle": "Uplert",
+  "welcomeSubtitle": "Know the moment your sites go down.",
+  "getStarted": "Get started",
+  "passcodeFailed": "Incorrect passcode. Try again.",
+  "passcodeMismatch": "Passcodes do not match. Start over.",
+  "createPasscodeTitle": "Create passcode",
+  "createPasscodeBody": "Choose a 6-digit passcode to unlock Uplert on this device.",
+  "confirmPasscodeTitle": "Confirm passcode",
+  "confirmPasscodeBody": "Enter the same passcode again.",
+  "enterPasscodeTitle": "Enter passcode",
+  "enterPasscodeBody": "Unlock Uplert to view your monitors.",
+  "biometricsPromptTitle": "Enable biometric unlock?",
+  "biometricsPromptBody": "Use Face ID, Touch ID or fingerprint to unlock Uplert quickly.",
+  "enable": "Enable",
+  "notNow": "Not now",
+  "msUnit": "{value} ms",
+  "@msUnit": {
+    "placeholders": {
+      "value": { "type": "int" }
+    }
+  },
+  "nextCheckIn": "Next check in {time}",
+  "@nextCheckIn": {
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+  "noIncidentsTitle": "No incidents",
+  "noIncidentsBody": "All clear. Incidents will appear here when monitors go down.",
+  "noAlertsTitle": "No alerts",
+  "noAlertsBody": "Delivered alerts will show up in this inbox.",
+  "analyticsTitle": "Analytics",
+  "settingsTitle": "Settings",
+  "appearance": "Appearance",
+  "notifications": "Notifications",
+  "security": "Security",
+  "dataAndSync": "Data & sync",
+  "integrations": "Integrations",
+  "accountAndAbout": "Account & about",
+  "themeMode": "Theme",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "amoledBlack": "AMOLED true black",
+  "listDensity": "List density",
+  "densityCompact": "Compact",
+  "densityComfortable": "Comfortable",
+  "comingInLaterPhase": "Available in a later phase",
+  "monitorsDownBanner": "{count, plural, one{1 monitor currently down} other{{count} monitors currently down}}",
+  "@monitorsDownBanner": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "clearAll": "Clear all",
+  "leastReliable": "Least reliable"
+}

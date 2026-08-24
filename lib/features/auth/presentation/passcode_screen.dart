@@ -1,0 +1,181 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/config/env.dart';
+import '../../../core/theme/uplert_tokens.dart';
+import '../../../core/widgets/passcode_keypad.dart';
+import '../../../l10n/app_localizations.dart';
+import 'auth_controller.dart';
+
+enum _PasscodeStep { enter, confirm }
+
+class PasscodeScreen extends ConsumerStatefulWidget {
+  const PasscodeScreen({super.key});
+
+  @override
+  ConsumerState<PasscodeScreen> createState() => _PasscodeScreenState();
+}
+
+class _PasscodeScreenState extends ConsumerState<PasscodeScreen> {
+  String _digits = '';
+  String? _firstPasscode;
+  _PasscodeStep _step = _PasscodeStep.enter;
+  bool _submitting = false;
+  bool _shake = false;
+
+  Future<void> _submit(String passcode) async {
+    if (_submitting) return;
+    setState(() => _submitting = true);
+
+    final auth = ref.read(authControllerProvider);
+    final l10n = AppLocalizations.of(context);
+    var ok = false;
+
+    if (auth.needsPasscodeSetup) {
+      if (_step == _PasscodeStep.enter) {
+        setState(() {
+          _firstPasscode = passcode;
+          _digits = '';
+          _step = _PasscodeStep.confirm;
+          _submitting = false;
+        });
+        return;
+      }
+      if (_firstPasscode != passcode) {
+        setState(() {
+          _submitting = false;
+          _digits = '';
+          _shake = true;
+          _step = _PasscodeStep.enter;
+          _firstPasscode = null;
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.passcodeMismatch)),
+        );
+        await Future<void>.delayed(const Duration(milliseconds: 400));
+        if (mounted) setState(() => _shake = false);
+        return;
+      }
+      ok = await auth.setupPasscode(passcode);
+    } else {
+      ok = await auth.unlockWithPasscode(passcode);
+    }
+
+    if (!mounted) return;
+
+    if (!ok) {
+      setState(() {
+        _submitting = false;
+        _digits = '';
+        _shake = true;
+        if (auth.needsPasscodeSetup && _step == _PasscodeStep.confirm) {
+          _step = _PasscodeStep.enter;
+          _firstPasscode = null;
+        }
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(auth.error ?? l10n.passcodeFailed)),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+      if (mounted) setState(() => _shake = false);
+      return;
+    }
+
+    setState(() => _submitting = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final tokens = context.tokens;
+    final theme = Theme.of(context);
+    final auth = ref.watch(authControllerProvider);
+
+    final title = auth.needsPasscodeSetup
+        ? (_step == _PasscodeStep.enter
+            ? l10n.createPasscodeTitle
+            : l10n.confirmPasscodeTitle)
+        : l10n.enterPasscodeTitle;
+
+    final subtitle = auth.needsPasscodeSetup
+        ? (_step == _PasscodeStep.enter
+            ? l10n.createPasscodeBody
+            : l10n.confirmPasscodeBody)
+        : l10n.enterPasscodeBody;
+
+    return Scaffold(
+      body: SafeArea(
+        child: Padding(
+          padding: EdgeInsets.all(tokens.space5),
+          child: Column(
+            children: [
+              SizedBox(height: tokens.space6),
+              Text(
+                l10n.welcomeTitle,
+                style: theme.textTheme.displaySmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              SizedBox(height: tokens.space2),
+              Text(
+                l10n.welcomeSubtitle,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              if (Env.useMockData) ...[
+                SizedBox(height: tokens.space4),
+                Material(
+                  color: theme.colorScheme.secondaryContainer,
+                  borderRadius: BorderRadius.circular(tokens.radiusSm),
+                  child: Padding(
+                    padding: EdgeInsets.all(tokens.space3),
+                    child: Text(
+                      l10n.mockModeBanner,
+                      style: theme.textTheme.labelLarge,
+                    ),
+                  ),
+                ),
+              ],
+              const Spacer(),
+              AnimatedSlide(
+                offset: _shake ? const Offset(0.04, 0) : Offset.zero,
+                duration: const Duration(milliseconds: 80),
+                child: Column(
+                  children: [
+                    Text(
+                      title,
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    SizedBox(height: tokens.space2),
+                    Text(
+                      subtitle,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(height: tokens.space6),
+              PasscodeKeypad(
+                length: auth.passcodeLength,
+                digits: _digits,
+                enabled: !_submitting,
+                error: _shake,
+                onChanged: (value) => setState(() => _digits = value),
+                onSubmitted: _submit,
+              ),
+              const Spacer(flex: 2),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
