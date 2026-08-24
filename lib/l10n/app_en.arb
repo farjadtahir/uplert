@@ -185,5 +185,90 @@
     "placeholders": {
       "count": { "type": "int" }
     }
-  }
+  },
+  "sortBy": "Sort by",
+  "sortStatus": "Status",
+  "sortName": "Name",
+  "sortResponseTime": "Response time",
+  "sortUptime": "Uptime",
+  "sortPriority": "Priority",
+  "searchMonitors": "Search monitors",
+  "noChecksYet": "No checks in this period",
+  "statusTimeline": "Status timeline",
+  "recentChecks": "Recent checks",
+  "sslCertificate": "SSL certificate",
+  "sslIssuer": "Issuer: {issuer}",
+  "@sslIssuer": {
+    "placeholders": {
+      "issuer": { "type": "String" }
+    }
+  },
+  "sslExpires": "Expires {date}",
+  "@sslExpires": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+  "sslDaysRemaining": "{days, plural, one{1 day remaining} other{{days} days remaining}}",
+  "@sslDaysRemaining": {
+    "placeholders": {
+      "days": { "type": "int" }
+    }
+  },
+  "addMonitorTitle": "Add monitor",
+  "editMonitorTitle": "Edit monitor",
+  "formStepBasics": "Basics",
+  "formStepSchedule": "Schedule",
+  "formStepAlerting": "Alerting",
+  "formStepAdvanced": "Advanced",
+  "monitorName": "Name",
+  "monitorUrl": "URL",
+  "monitorUrlHint": "example.com or https://example.com",
+  "monitorType": "Monitor type",
+  "monitorTypeKeyword": "Keyword",
+  "monitorTypeTcp": "TCP port",
+  "monitorTypeSsl": "SSL expiry",
+  "monitorTypeHeartbeat": "Heartbeat",
+  "httpMethod": "HTTP method",
+  "keywordMustContain": "Keyword must contain",
+  "keywordMustNotContain": "Keyword must not contain",
+  "monitorGroup": "Group",
+  "monitorTags": "Tags",
+  "monitorTagsHint": "production, api, critical",
+  "monitorNotes": "Notes",
+  "checkInterval": "Check interval",
+  "timeoutSeconds": "Timeout (seconds)",
+  "retriesBeforeDown": "Retries before down",
+  "followRedirects": "Follow redirects",
+  "followRedirectsSubtitle": "Follow HTTP 3xx responses",
+  "verifySsl": "Verify SSL",
+  "verifySslSubtitle": "Validate TLS certificate chain",
+  "startPausedSubtitle": "Do not run checks until resumed",
+  "priority": "Priority",
+  "bypassQuietHours": "Bypass quiet hours",
+  "bypassQuietHoursSubtitle": "Deliver alerts even during quiet hours",
+  "repeatUntilAcknowledged": "Repeat until acknowledged",
+  "repeatUntilAcknowledgedSubtitle": "Re-notify while down until acknowledged",
+  "degradedThresholdMs": "Degraded threshold (ms)",
+  "degradedThresholdHint": "Optional — alert when response exceeds this",
+  "expectedStatusCodes": "Expected status codes",
+  "sslExpiryWarningDays": "SSL expiry warning (days)",
+  "domainExpiryWarningDays": "Domain expiry warning (days)",
+  "daysUnit": "days",
+  "testCheck": "Test check",
+  "testCheckResult": "HTTP {code} · {ms} ms",
+  "@testCheckResult": {
+    "placeholders": {
+      "code": { "type": "String" },
+      "ms": { "type": "int" }
+    }
+  },
+  "monitorSaved": "Monitor saved",
+  "unsavedChangesTitle": "Discard changes?",
+  "unsavedChangesBody": "You have unsaved changes. Discard them and leave?",
+  "discard": "Discard",
+  "back": "Back",
+  "validationRequired": "This field is required",
+  "validationInvalid": "Enter a valid value",
+  "validationRange": "Value is out of range"
 }

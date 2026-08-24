@@ -33,3 +33,20 @@ Documented decisions for Phase 1 defaults. Update this file when assumptions cha
 - Firebase project wiring
 - Full charting, forms, security keypad, golden tests
 - Paid dependencies (none introduced)
+
+## Phase 2 (dashboard list)
+
+16. **Dashboard list uses server-side query semantics locally** — search, sort, status filter, and pagination are implemented in `MockMonitorRepository.listMonitors` with page size 25.
+17. **Swipe actions** on monitor cards call repository methods (`checkNow`, `pauseMonitor`, `muteMonitor`). Mute is stored in-memory only in mock mode.
+18. **List density** from settings toggles compact vs comfortable card layout on the dashboard.
+
+## Phase 3 (monitor detail)
+
+19. **Monitor detail shows 24h check history** from mock seed data — response time chart (fl_chart), status timeline, recent checks list, and SSL card when HTTPS monitor has cert data.
+20. **Related incidents** on detail are limited to the 5 most recent for that monitor.
+
+## Phase 4 (add/edit monitor)
+
+21. **Multi-step form** — Basics, Schedule, Alerting, Advanced with inline validation and unsaved-changes guard via `PopScope`.
+22. **URL normalization** — trims input, prepends `https://` for HTTP/HTTPS/keyword types, lowercases host.
+23. **Test check** — edit mode uses `checkNow(id)`; add mode uses `testCheckDraft(Monitor)` which simulates a response in mock mode until the live API supports draft checks.

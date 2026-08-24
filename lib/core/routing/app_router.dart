@@ -11,6 +11,7 @@ import '../../features/dashboard/presentation/dashboard_screen.dart';
 import '../../features/incidents/presentation/incident_detail_screen.dart';
 import '../../features/incidents/presentation/incidents_screen.dart';
 import '../../features/monitors/presentation/monitor_detail_screen.dart';
+import '../../features/monitors/presentation/monitor_form_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/shell/presentation/app_shell.dart';
 import 'routes.dart';
@@ -95,6 +96,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => MonitorDetailScreen(
           monitorId: state.pathParameters['id']!,
+        ),
+      ),
+      GoRoute(
+        path: Routes.addMonitor,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const MonitorFormScreen(),
+      ),
+      GoRoute(
+        path: Routes.editMonitor,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => MonitorFormScreen(
+          monitorId: state.pathParameters['id'],
         ),
       ),
       GoRoute(

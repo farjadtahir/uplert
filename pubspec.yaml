@@ -53,6 +53,7 @@ dependencies:
   intl: any
   crypto: ^3.0.6
   connectivity_plus: ^6.1.4
+  flutter_slidable: ^4.0.0
 
 dev_dependencies:
   flutter_test:

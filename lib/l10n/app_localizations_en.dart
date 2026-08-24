@@ -397,4 +397,214 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get sortBy => 'Sort by';
+
+  @override
+  String get sortStatus => 'Status';
+
+  @override
+  String get sortName => 'Name';
+
+  @override
+  String get sortResponseTime => 'Response time';
+
+  @override
+  String get sortUptime => 'Uptime';
+
+  @override
+  String get sortPriority => 'Priority';
+
+  @override
+  String get searchMonitors => 'Search monitors';
+
+  @override
+  String get noChecksYet => 'No checks in this period';
+
+  @override
+  String get statusTimeline => 'Status timeline';
+
+  @override
+  String get recentChecks => 'Recent checks';
+
+  @override
+  String get sslCertificate => 'SSL certificate';
+
+  @override
+  String sslIssuer(String issuer) {
+    return 'Issuer: $issuer';
+  }
+
+  @override
+  String sslExpires(String date) {
+    return 'Expires $date';
+  }
+
+  @override
+  String sslDaysRemaining(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days remaining',
+      one: '1 day remaining',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get addMonitorTitle => 'Add monitor';
+
+  @override
+  String get editMonitorTitle => 'Edit monitor';
+
+  @override
+  String get formStepBasics => 'Basics';
+
+  @override
+  String get formStepSchedule => 'Schedule';
+
+  @override
+  String get formStepAlerting => 'Alerting';
+
+  @override
+  String get formStepAdvanced => 'Advanced';
+
+  @override
+  String get monitorName => 'Name';
+
+  @override
+  String get monitorUrl => 'URL';
+
+  @override
+  String get monitorUrlHint => 'example.com or https://example.com';
+
+  @override
+  String get monitorType => 'Monitor type';
+
+  @override
+  String get monitorTypeKeyword => 'Keyword';
+
+  @override
+  String get monitorTypeTcp => 'TCP port';
+
+  @override
+  String get monitorTypeSsl => 'SSL expiry';
+
+  @override
+  String get monitorTypeHeartbeat => 'Heartbeat';
+
+  @override
+  String get httpMethod => 'HTTP method';
+
+  @override
+  String get keywordMustContain => 'Keyword must contain';
+
+  @override
+  String get keywordMustNotContain => 'Keyword must not contain';
+
+  @override
+  String get monitorGroup => 'Group';
+
+  @override
+  String get monitorTags => 'Tags';
+
+  @override
+  String get monitorTagsHint => 'production, api, critical';
+
+  @override
+  String get monitorNotes => 'Notes';
+
+  @override
+  String get checkInterval => 'Check interval';
+
+  @override
+  String get timeoutSeconds => 'Timeout (seconds)';
+
+  @override
+  String get retriesBeforeDown => 'Retries before down';
+
+  @override
+  String get followRedirects => 'Follow redirects';
+
+  @override
+  String get followRedirectsSubtitle => 'Follow HTTP 3xx responses';
+
+  @override
+  String get verifySsl => 'Verify SSL';
+
+  @override
+  String get verifySslSubtitle => 'Validate TLS certificate chain';
+
+  @override
+  String get startPausedSubtitle => 'Do not run checks until resumed';
+
+  @override
+  String get priority => 'Priority';
+
+  @override
+  String get bypassQuietHours => 'Bypass quiet hours';
+
+  @override
+  String get bypassQuietHoursSubtitle =>
+      'Deliver alerts even during quiet hours';
+
+  @override
+  String get repeatUntilAcknowledged => 'Repeat until acknowledged';
+
+  @override
+  String get repeatUntilAcknowledgedSubtitle =>
+      'Re-notify while down until acknowledged';
+
+  @override
+  String get degradedThresholdMs => 'Degraded threshold (ms)';
+
+  @override
+  String get degradedThresholdHint =>
+      'Optional — alert when response exceeds this';
+
+  @override
+  String get expectedStatusCodes => 'Expected status codes';
+
+  @override
+  String get sslExpiryWarningDays => 'SSL expiry warning (days)';
+
+  @override
+  String get domainExpiryWarningDays => 'Domain expiry warning (days)';
+
+  @override
+  String get daysUnit => 'days';
+
+  @override
+  String get testCheck => 'Test check';
+
+  @override
+  String testCheckResult(String code, int ms) {
+    return 'HTTP $code · $ms ms';
+  }
+
+  @override
+  String get monitorSaved => 'Monitor saved';
+
+  @override
+  String get unsavedChangesTitle => 'Discard changes?';
+
+  @override
+  String get unsavedChangesBody =>
+      'You have unsaved changes. Discard them and leave?';
+
+  @override
+  String get discard => 'Discard';
+
+  @override
+  String get back => 'Back';
+
+  @override
+  String get validationRequired => 'This field is required';
+
+  @override
+  String get validationInvalid => 'Enter a valid value';
+
+  @override
+  String get validationRange => 'Value is out of range';
 }

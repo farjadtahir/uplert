@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import '../../../core/domain/enums.dart';
 import '../domain/check_result.dart';
@@ -13,6 +14,7 @@ class MockMonitorRepository implements MonitorRepository {
 
   final MockSeed _seed;
   final _statusController = StreamController<List<Monitor>>.broadcast();
+  final _mutedUntil = <String, DateTime>{};
 
   @override
   Future<DashboardSummary> getDashboardSummary({String range = '24h'}) async {
@@ -142,6 +144,11 @@ class MockMonitorRepository implements MonitorRepository {
   }
 
   @override
+  Future<void> muteMonitor(String id, {required Duration duration}) async {
+    _mutedUntil[id] = DateTime.now().toUtc().add(duration);
+  }
+
+  @override
   Future<CheckResult> checkNow(String id) async {
     await Future<void>.delayed(const Duration(milliseconds: 400));
     final monitor = await getMonitor(id);
@@ -157,6 +164,24 @@ class MockMonitorRepository implements MonitorRepository {
     );
     _seed.checksByMonitor.putIfAbsent(id, () => []).insert(0, result);
     return result;
+  }
+
+  @override
+  Future<CheckResult> testCheckDraft(Monitor draft) async {
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+    final responseMs = 80 + Random(42).nextInt(220);
+    return CheckResult(
+      id: 'chk_test_${DateTime.now().millisecondsSinceEpoch}',
+      monitorId: draft.id,
+      timestamp: DateTime.now().toUtc(),
+      isUp: true,
+      statusCode: draft.expectedStatusCodes.isNotEmpty
+          ? draft.expectedStatusCodes.first
+          : 200,
+      responseTimeMs: responseMs,
+      region: 'eu-west-1',
+      isDegraded: responseMs > (draft.degradedThresholdMs ?? 99999),
+    );
   }
 
   @override

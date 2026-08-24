@@ -1,24 +1,23 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/di/providers.dart';
+import '../../../core/domain/enums.dart';
 import '../../../core/routing/routes.dart';
 import '../../../core/theme/uplert_tokens.dart';
 import '../../../core/widgets/empty_error_state.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../monitors/domain/monitor_repository.dart';
+import '../../settings/presentation/settings_screen.dart';
+import 'dashboard_list_controller.dart';
 import 'widgets/dashboard_hero.dart';
 import 'widgets/monitor_list_card.dart';
 
 final dashboardSummaryProvider = FutureProvider.autoDispose((ref) {
   return ref.watch(monitorRepositoryProvider).getDashboardSummary();
-});
-
-final dashboardMonitorsProvider = FutureProvider.autoDispose((ref) {
-  return ref.watch(monitorRepositoryProvider).listMonitors(
-        const MonitorListQuery(pageSize: 100, sort: MonitorSort.status),
-      );
 });
 
 class DashboardScreen extends ConsumerStatefulWidget {
@@ -29,12 +28,43 @@ class DashboardScreen extends ConsumerStatefulWidget {
 }
 
 class _DashboardScreenState extends ConsumerState<DashboardScreen> {
-  DashboardFilter _filter = DashboardFilter.all;
+  final _searchController = TextEditingController();
+  final _scrollController = ScrollController();
+  Timer? _debounce;
+  bool _showSearch = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_onScroll);
+  }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _searchController.dispose();
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+    final max = _scrollController.position.maxScrollExtent;
+    if (_scrollController.position.pixels >= max - 200) {
+      ref.read(dashboardListControllerProvider.notifier).loadMore();
+    }
+  }
+
+  void _onSearchChanged(String value) {
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 350), () {
+      ref.read(dashboardListControllerProvider.notifier).setSearch(value);
+    });
+  }
 
   Future<void> _refresh() async {
     ref.invalidate(dashboardSummaryProvider);
-    ref.invalidate(dashboardMonitorsProvider);
-    await ref.read(dashboardMonitorsProvider.future);
+    await ref.read(dashboardListControllerProvider.notifier).refresh();
   }
 
   @override
@@ -43,7 +73,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final tokens = context.tokens;
     final theme = Theme.of(context);
     final summaryAsync = ref.watch(dashboardSummaryProvider);
-    final monitorsAsync = ref.watch(dashboardMonitorsProvider);
+    final listState = ref.watch(dashboardListControllerProvider);
+    final listController = ref.read(dashboardListControllerProvider.notifier);
+    final compact = ref.watch(settingsProvider).maybeWhen(
+          data: (s) => s.listDensity == ListDensity.compact,
+          orElse: () => false,
+        );
 
     return Scaffold(
       backgroundColor: theme.colorScheme.surface,
@@ -60,6 +95,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           ),
           data: (summary) {
             return CustomScrollView(
+              controller: _scrollController,
               physics: const AlwaysScrollableScrollPhysics(
                 parent: BouncingScrollPhysics(),
               ),
@@ -86,14 +122,64 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                           ),
                           IconButton(
                             tooltip: l10n.search,
-                            onPressed: () {},
-                            icon: const Icon(Icons.search_rounded),
+                            onPressed: () =>
+                                setState(() => _showSearch = !_showSearch),
+                            icon: Icon(
+                              _showSearch
+                                  ? Icons.close_rounded
+                                  : Icons.search_rounded,
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: l10n.emptyMonitorsAction,
+                            onPressed: () => context.push(Routes.addMonitor),
+                            icon: const Icon(Icons.add_rounded),
+                          ),
+                          PopupMenuButton<MonitorSort>(
+                            tooltip: l10n.sortBy,
+                            icon: const Icon(Icons.sort_rounded),
+                            onSelected: listController.setSort,
+                            itemBuilder: (context) => [
+                              _sortItem(l10n, MonitorSort.status, l10n.sortStatus),
+                              _sortItem(l10n, MonitorSort.name, l10n.sortName),
+                              _sortItem(
+                                l10n,
+                                MonitorSort.responseTime,
+                                l10n.sortResponseTime,
+                              ),
+                              _sortItem(l10n, MonitorSort.uptime, l10n.sortUptime),
+                              _sortItem(
+                                l10n,
+                                MonitorSort.priority,
+                                l10n.sortPriority,
+                              ),
+                            ],
                           ),
                         ],
                       ),
                     ),
                   ),
                 ),
+                if (_showSearch)
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        tokens.space4,
+                        0,
+                        tokens.space4,
+                        tokens.space3,
+                      ),
+                      child: SearchBar(
+                        controller: _searchController,
+                        hintText: l10n.searchMonitors,
+                        leading: const Icon(Icons.search),
+                        onChanged: _onSearchChanged,
+                        padding: WidgetStatePropertyAll(
+                          EdgeInsets.symmetric(horizontal: tokens.space3),
+                        ),
+                      ),
+                    ),
+                  ),
                 SliverPadding(
                   padding: EdgeInsets.fromLTRB(
                     tokens.space4,
@@ -143,14 +229,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                           ),
                         ),
                         const Spacer(),
-                        monitorsAsync.maybeWhen(
-                          data: (page) => Text(
-                            l10n.monitorsCount(page.total),
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
+                        Text(
+                          l10n.monitorsCount(listState.total),
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
                           ),
-                          orElse: () => const SizedBox.shrink(),
                         ),
                       ],
                     ),
@@ -160,61 +243,104 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                   padding: EdgeInsets.symmetric(horizontal: tokens.space4),
                   sliver: SliverToBoxAdapter(
                     child: _FilterBar(
-                      selected: _filter,
-                      onChanged: (value) => setState(() => _filter = value),
+                      selected: listState.filter,
+                      onChanged: listController.setFilter,
                     ),
                   ),
                 ),
                 SliverToBoxAdapter(child: SizedBox(height: tokens.space3)),
-                monitorsAsync.when(
-                  loading: () => SliverPadding(
+                if (listState.isLoading)
+                  SliverPadding(
                     padding: EdgeInsets.all(tokens.space5),
                     sliver: const SliverToBoxAdapter(
                       child: Center(child: CircularProgressIndicator()),
                     ),
-                  ),
-                  error: (_, _) => SliverFillRemaining(
+                  )
+                else if (listState.error != null)
+                  SliverFillRemaining(
                     child: ErrorState(
                       title: l10n.errorGenericTitle,
                       body: l10n.errorGenericBody,
                       retryLabel: l10n.retry,
-                      onRetry: () =>
-                          ref.invalidate(dashboardMonitorsProvider),
+                      onRetry: _refresh,
                     ),
-                  ),
-                  data: (page) {
-                    final monitors =
-                        applyDashboardFilter(page.items, _filter);
-                    if (monitors.isEmpty) {
-                      return SliverFillRemaining(
-                        hasScrollBody: false,
-                        child: EmptyState(
-                          title: l10n.emptyMonitorsTitle,
-                          body: l10n.emptyMonitorsBody,
-                          actionLabel: l10n.emptyMonitorsAction,
-                          onAction: () {},
-                        ),
-                      );
-                    }
-                    return SliverList.builder(
-                      itemCount: monitors.length,
-                      itemBuilder: (context, index) {
-                        final monitor = monitors[index];
-                        return MonitorListCard(
-                          monitor: monitor,
-                          onTap: () => context.push(
-                            Routes.monitorDetailPath(monitor.id),
+                  )
+                else if (listState.monitors.isEmpty)
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: EmptyState(
+                      title: l10n.emptyMonitorsTitle,
+                      body: l10n.emptyMonitorsBody,
+                      actionLabel: l10n.emptyMonitorsAction,
+                      onAction: () => context.push(Routes.addMonitor),
+                    ),
+                  )
+                else
+                  SliverList.builder(
+                    itemCount: listState.monitors.length +
+                        (listState.isLoadingMore ? 1 : 0),
+                    itemBuilder: (context, index) {
+                      if (index >= listState.monitors.length) {
+                        return Padding(
+                          padding: EdgeInsets.all(tokens.space4),
+                          child: const Center(
+                            child: CircularProgressIndicator(),
                           ),
                         );
-                      },
-                    );
-                  },
-                ),
+                      }
+                      final monitor = listState.monitors[index];
+                      return MonitorListCard(
+                        monitor: monitor,
+                        compact: compact,
+                        onTap: () => context.push(
+                          Routes.monitorDetailPath(monitor.id),
+                        ),
+                        onCheckNow: () async {
+                          await listController.checkNow(monitor.id);
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text(l10n.checkNow)),
+                            );
+                          }
+                        },
+                        onPause: () => listController.pauseMonitor(
+                          monitor.id,
+                          paused: !monitor.isPaused,
+                        ),
+                        onMute: () async {
+                          await listController.muteMonitor(monitor.id);
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text(l10n.muteOneHour)),
+                            );
+                          }
+                        },
+                      );
+                    },
+                  ),
                 SliverToBoxAdapter(child: SizedBox(height: tokens.space6)),
               ],
             );
           },
         ),
+      ),
+    );
+  }
+
+  PopupMenuItem<MonitorSort> _sortItem(
+    AppLocalizations l10n,
+    MonitorSort sort,
+    String label,
+  ) {
+    final selected = ref.read(dashboardListControllerProvider).query.sort;
+    return PopupMenuItem(
+      value: sort,
+      child: Row(
+        children: [
+          if (selected == sort) const Icon(Icons.check, size: 18),
+          if (selected == sort) const SizedBox(width: 8),
+          Text(label),
+        ],
       ),
     );
   }
@@ -237,59 +363,28 @@ class _FilterBar extends StatelessWidget {
       scrollDirection: Axis.horizontal,
       child: Row(
         children: [
-          _FilterChip(
-            label: l10n.filterAll,
-            selected: selected == DashboardFilter.all,
-            onTap: () => onChanged(DashboardFilter.all),
-          ),
-          _FilterChip(
-            label: l10n.statusDown,
-            selected: selected == DashboardFilter.down,
-            onTap: () => onChanged(DashboardFilter.down),
-          ),
-          _FilterChip(
-            label: l10n.statusDegraded,
-            selected: selected == DashboardFilter.degraded,
-            onTap: () => onChanged(DashboardFilter.degraded),
-          ),
-          _FilterChip(
-            label: l10n.statusPaused,
-            selected: selected == DashboardFilter.paused,
-            onTap: () => onChanged(DashboardFilter.paused),
-          ),
+          for (final filter in DashboardFilter.values)
+            Padding(
+              padding: EdgeInsets.only(right: context.tokens.space2),
+              child: FilterChip(
+                label: Text(_label(l10n, filter)),
+                selected: selected == filter,
+                onSelected: (_) => onChanged(filter),
+                showCheckmark: false,
+              ),
+            ),
         ],
       ),
     );
   }
-}
 
-class _FilterChip extends StatelessWidget {
-  const _FilterChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    return Padding(
-      padding: EdgeInsets.only(right: tokens.space2),
-      child: FilterChip(
-        label: Text(label),
-        selected: selected,
-        onSelected: (_) => onTap(),
-        showCheckmark: false,
-        labelStyle: TextStyle(
-          fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-        ),
-      ),
-    );
-  }
+  String _label(AppLocalizations l10n, DashboardFilter filter) =>
+      switch (filter) {
+        DashboardFilter.all => l10n.filterAll,
+        DashboardFilter.down => l10n.statusDown,
+        DashboardFilter.degraded => l10n.statusDegraded,
+        DashboardFilter.paused => l10n.statusPaused,
+      };
 }
 
 class _DashboardSkeleton extends StatelessWidget {
@@ -309,22 +404,6 @@ class _DashboardSkeleton extends StatelessWidget {
           decoration: BoxDecoration(
             color: shimmer,
             borderRadius: BorderRadius.circular(tokens.radiusLg),
-          ),
-        ),
-        SizedBox(height: tokens.space3),
-        Row(
-          children: List.generate(
-            4,
-            (_) => Expanded(
-              child: Container(
-                height: 84,
-                margin: EdgeInsets.only(right: tokens.space2),
-                decoration: BoxDecoration(
-                  color: shimmer,
-                  borderRadius: BorderRadius.circular(tokens.radiusMd),
-                ),
-              ),
-            ),
           ),
         ),
         SizedBox(height: tokens.space5),

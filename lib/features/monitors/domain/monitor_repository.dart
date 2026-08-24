@@ -85,7 +85,12 @@ abstract class MonitorRepository {
 
   Future<Monitor> pauseMonitor(String id, {required bool paused});
 
+  Future<void> muteMonitor(String id, {required Duration duration});
+
   Future<CheckResult> checkNow(String id);
+
+  /// Runs a one-off check from unsaved form values (add flow / preview).
+  Future<CheckResult> testCheckDraft(Monitor draft);
 
   Future<List<CheckResult>> getCheckResults(
     String monitorId, {

@@ -753,6 +753,390 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, one{1 monitor is degraded} other{{count} monitors are degraded}}'**
   String monitorsDegradedBanner(int count);
+
+  /// No description provided for @sortBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get sortBy;
+
+  /// No description provided for @sortStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get sortStatus;
+
+  /// No description provided for @sortName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get sortName;
+
+  /// No description provided for @sortResponseTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Response time'**
+  String get sortResponseTime;
+
+  /// No description provided for @sortUptime.
+  ///
+  /// In en, this message translates to:
+  /// **'Uptime'**
+  String get sortUptime;
+
+  /// No description provided for @sortPriority.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority'**
+  String get sortPriority;
+
+  /// No description provided for @searchMonitors.
+  ///
+  /// In en, this message translates to:
+  /// **'Search monitors'**
+  String get searchMonitors;
+
+  /// No description provided for @noChecksYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No checks in this period'**
+  String get noChecksYet;
+
+  /// No description provided for @statusTimeline.
+  ///
+  /// In en, this message translates to:
+  /// **'Status timeline'**
+  String get statusTimeline;
+
+  /// No description provided for @recentChecks.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent checks'**
+  String get recentChecks;
+
+  /// No description provided for @sslCertificate.
+  ///
+  /// In en, this message translates to:
+  /// **'SSL certificate'**
+  String get sslCertificate;
+
+  /// No description provided for @sslIssuer.
+  ///
+  /// In en, this message translates to:
+  /// **'Issuer: {issuer}'**
+  String sslIssuer(String issuer);
+
+  /// No description provided for @sslExpires.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires {date}'**
+  String sslExpires(String date);
+
+  /// No description provided for @sslDaysRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, one{1 day remaining} other{{days} days remaining}}'**
+  String sslDaysRemaining(int days);
+
+  /// No description provided for @addMonitorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add monitor'**
+  String get addMonitorTitle;
+
+  /// No description provided for @editMonitorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit monitor'**
+  String get editMonitorTitle;
+
+  /// No description provided for @formStepBasics.
+  ///
+  /// In en, this message translates to:
+  /// **'Basics'**
+  String get formStepBasics;
+
+  /// No description provided for @formStepSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get formStepSchedule;
+
+  /// No description provided for @formStepAlerting.
+  ///
+  /// In en, this message translates to:
+  /// **'Alerting'**
+  String get formStepAlerting;
+
+  /// No description provided for @formStepAdvanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced'**
+  String get formStepAdvanced;
+
+  /// No description provided for @monitorName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get monitorName;
+
+  /// No description provided for @monitorUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'URL'**
+  String get monitorUrl;
+
+  /// No description provided for @monitorUrlHint.
+  ///
+  /// In en, this message translates to:
+  /// **'example.com or https://example.com'**
+  String get monitorUrlHint;
+
+  /// No description provided for @monitorType.
+  ///
+  /// In en, this message translates to:
+  /// **'Monitor type'**
+  String get monitorType;
+
+  /// No description provided for @monitorTypeKeyword.
+  ///
+  /// In en, this message translates to:
+  /// **'Keyword'**
+  String get monitorTypeKeyword;
+
+  /// No description provided for @monitorTypeTcp.
+  ///
+  /// In en, this message translates to:
+  /// **'TCP port'**
+  String get monitorTypeTcp;
+
+  /// No description provided for @monitorTypeSsl.
+  ///
+  /// In en, this message translates to:
+  /// **'SSL expiry'**
+  String get monitorTypeSsl;
+
+  /// No description provided for @monitorTypeHeartbeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Heartbeat'**
+  String get monitorTypeHeartbeat;
+
+  /// No description provided for @httpMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'HTTP method'**
+  String get httpMethod;
+
+  /// No description provided for @keywordMustContain.
+  ///
+  /// In en, this message translates to:
+  /// **'Keyword must contain'**
+  String get keywordMustContain;
+
+  /// No description provided for @keywordMustNotContain.
+  ///
+  /// In en, this message translates to:
+  /// **'Keyword must not contain'**
+  String get keywordMustNotContain;
+
+  /// No description provided for @monitorGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Group'**
+  String get monitorGroup;
+
+  /// No description provided for @monitorTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get monitorTags;
+
+  /// No description provided for @monitorTagsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'production, api, critical'**
+  String get monitorTagsHint;
+
+  /// No description provided for @monitorNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get monitorNotes;
+
+  /// No description provided for @checkInterval.
+  ///
+  /// In en, this message translates to:
+  /// **'Check interval'**
+  String get checkInterval;
+
+  /// No description provided for @timeoutSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'Timeout (seconds)'**
+  String get timeoutSeconds;
+
+  /// No description provided for @retriesBeforeDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Retries before down'**
+  String get retriesBeforeDown;
+
+  /// No description provided for @followRedirects.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow redirects'**
+  String get followRedirects;
+
+  /// No description provided for @followRedirectsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow HTTP 3xx responses'**
+  String get followRedirectsSubtitle;
+
+  /// No description provided for @verifySsl.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify SSL'**
+  String get verifySsl;
+
+  /// No description provided for @verifySslSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Validate TLS certificate chain'**
+  String get verifySslSubtitle;
+
+  /// No description provided for @startPausedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Do not run checks until resumed'**
+  String get startPausedSubtitle;
+
+  /// No description provided for @priority.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority'**
+  String get priority;
+
+  /// No description provided for @bypassQuietHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Bypass quiet hours'**
+  String get bypassQuietHours;
+
+  /// No description provided for @bypassQuietHoursSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Deliver alerts even during quiet hours'**
+  String get bypassQuietHoursSubtitle;
+
+  /// No description provided for @repeatUntilAcknowledged.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat until acknowledged'**
+  String get repeatUntilAcknowledged;
+
+  /// No description provided for @repeatUntilAcknowledgedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-notify while down until acknowledged'**
+  String get repeatUntilAcknowledgedSubtitle;
+
+  /// No description provided for @degradedThresholdMs.
+  ///
+  /// In en, this message translates to:
+  /// **'Degraded threshold (ms)'**
+  String get degradedThresholdMs;
+
+  /// No description provided for @degradedThresholdHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional — alert when response exceeds this'**
+  String get degradedThresholdHint;
+
+  /// No description provided for @expectedStatusCodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected status codes'**
+  String get expectedStatusCodes;
+
+  /// No description provided for @sslExpiryWarningDays.
+  ///
+  /// In en, this message translates to:
+  /// **'SSL expiry warning (days)'**
+  String get sslExpiryWarningDays;
+
+  /// No description provided for @domainExpiryWarningDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Domain expiry warning (days)'**
+  String get domainExpiryWarningDays;
+
+  /// No description provided for @daysUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'days'**
+  String get daysUnit;
+
+  /// No description provided for @testCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Test check'**
+  String get testCheck;
+
+  /// No description provided for @testCheckResult.
+  ///
+  /// In en, this message translates to:
+  /// **'HTTP {code} · {ms} ms'**
+  String testCheckResult(String code, int ms);
+
+  /// No description provided for @monitorSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Monitor saved'**
+  String get monitorSaved;
+
+  /// No description provided for @unsavedChangesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes?'**
+  String get unsavedChangesTitle;
+
+  /// No description provided for @unsavedChangesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You have unsaved changes. Discard them and leave?'**
+  String get unsavedChangesBody;
+
+  /// No description provided for @discard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get discard;
+
+  /// No description provided for @back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
+
+  /// No description provided for @validationRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'This field is required'**
+  String get validationRequired;
+
+  /// No description provided for @validationInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid value'**
+  String get validationInvalid;
+
+  /// No description provided for @validationRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Value is out of range'**
+  String get validationRange;
 }
 
 class _AppLocalizationsDelegate
