@@ -73,6 +73,7 @@ class SettingsNavTile extends StatelessWidget {
     this.trailing,
     this.onTap,
     this.iconColor,
+    this.leading,
     super.key,
   });
 
@@ -82,6 +83,7 @@ class SettingsNavTile extends StatelessWidget {
   final Widget? trailing;
   final VoidCallback? onTap;
   final Color? iconColor;
+  final Widget? leading;
 
   @override
   Widget build(BuildContext context) {
@@ -100,7 +102,7 @@ class SettingsNavTile extends StatelessWidget {
           ),
           child: Row(
             children: [
-              _SettingsIconBox(icon: icon, color: color),
+              leading ?? _SettingsIconBox(icon: icon, color: color),
               SizedBox(width: tokens.space3),
               Expanded(
                 child: Column(

@@ -85,7 +85,7 @@ Documented decisions for Phase 1 defaults. Update this file when assumptions cha
 
 ## Phase 9 (release preparation)
 
-44. **App icon & splash** — branded assets in `assets/branding/`; generated via `flutter_launcher_icons` and `flutter_native_splash` (Uplert green `#0F6E56`).
+44. **App icon & splash** — professional uptime/pulse logo mark in `assets/branding/`; brand green `#0D4A3F`; generated via `flutter_launcher_icons` and `flutter_native_splash`. Reusable `BrandLogo` widget for splash and settings.
 45. **Android build flavors** — `dev`, `staging`, `production` product flavors with distinct app names and application ID suffixes. See `docs/release/build-flavors.md`.
 46. **iOS flavors** — documented bundle IDs and scheme setup; CLI uses `--dart-define=APP_FLAVOR` until Xcode schemes are duplicated.
 47. **Store metadata** — draft App Store and Play Store listings in `docs/store/`.

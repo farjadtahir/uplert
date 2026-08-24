@@ -10,6 +10,7 @@ import '../../../core/domain/enums.dart';
 import '../../../core/theme/theme_controller.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../core/theme/uplert_tokens.dart';
+import '../../../core/widgets/brand_logo.dart';
 import '../../../core/widgets/empty_error_state.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../domain/user_settings.dart';
@@ -236,6 +237,7 @@ class SettingsScreen extends ConsumerWidget {
                       icon: Icons.info_outline,
                       title: l10n.appName,
                       subtitle: l10n.versionLabel(AppInfo.versionLabel),
+                      leading: const BrandLogo(size: 36),
                       trailing: const SizedBox.shrink(),
                       onTap: () {},
                     ),
