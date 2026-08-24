@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'core/config/app_info.dart';
 import 'core/di/providers.dart';
 import 'core/routing/app_router.dart';
 import 'core/security/app_lifecycle_lock.dart';
@@ -35,7 +36,7 @@ class _UplertAppState extends ConsumerState<UplertApp> {
 
     return AppLifecycleLock(
       child: MaterialApp.router(
-        title: 'Uplert',
+        title: AppInfo.displayName,
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light(),
         darkTheme: AppTheme.dark(amoled: themeState.amoledBlack),

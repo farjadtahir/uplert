@@ -82,3 +82,11 @@ Documented decisions for Phase 1 defaults. Update this file when assumptions cha
 41. **Accessibility** — chart text summaries via `ChartSemantics`, passcode keypad labels, incident pill semantics, reduce-motion aware nav animations.
 42. **Golden tests** — light/dark/AMOLED snapshots for empty state and status pill in `test/golden/`.
 43. **Performance tests** — pagination and search benchmarks for 500-monitor seed.
+
+## Phase 9 (release preparation)
+
+44. **App icon & splash** — branded assets in `assets/branding/`; generated via `flutter_launcher_icons` and `flutter_native_splash` (Uplert green `#0F6E56`).
+45. **Android build flavors** — `dev`, `staging`, `production` product flavors with distinct app names and application ID suffixes. See `docs/release/build-flavors.md`.
+46. **iOS flavors** — documented bundle IDs and scheme setup; CLI uses `--dart-define=APP_FLAVOR` until Xcode schemes are duplicated.
+47. **Store metadata** — draft App Store and Play Store listings in `docs/store/`.
+48. **`AppInfo`** — centralizes version, build number, and flavor-specific display name for settings and `MaterialApp` title.

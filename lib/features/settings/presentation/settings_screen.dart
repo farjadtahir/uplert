@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/config/app_info.dart';
 import '../../../core/config/env.dart';
 import '../../../core/di/providers.dart';
 import '../../../core/routing/routes.dart';
@@ -234,7 +235,7 @@ class SettingsScreen extends ConsumerWidget {
                     SettingsNavTile(
                       icon: Icons.info_outline,
                       title: l10n.appName,
-                      subtitle: l10n.versionLabel('1.0.0'),
+                      subtitle: l10n.versionLabel(AppInfo.versionLabel),
                       trailing: const SizedBox.shrink(),
                       onTap: () {},
                     ),
