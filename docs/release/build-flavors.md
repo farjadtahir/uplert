@@ -12,13 +12,11 @@ Uplert ships three environments aligned with `--dart-define=APP_FLAVOR` and Andr
 
 ```bash
 # Development (default for local work)
-flutter run --flavor dev --dart-define=APP_FLAVOR=dev --dart-define=USE_MOCK_DATA=true
+./scripts/run_dev.sh
 
-# Staging
-flutter run --flavor staging --dart-define=APP_FLAVOR=staging
-
-# Production
-flutter run --flavor production --dart-define=APP_FLAVOR=production --dart-define=USE_MOCK_DATA=false
+# Or manually — Android requires --flavor; iOS uses dart-define only
+flutter run --flavor dev --dart-define=APP_FLAVOR=dev --dart-define=USE_MOCK_DATA=true   # Android
+flutter run --dart-define=APP_FLAVOR=dev --dart-define=USE_MOCK_DATA=true              # iOS
 ```
 
 Use a smaller mock seed during development:
@@ -42,15 +40,9 @@ flutter build ios --dart-define=APP_FLAVOR=production --dart-define=USE_MOCK_DAT
 
 ## iOS schemes
 
-Android flavors are fully wired in Gradle. For iOS, duplicate the Runner scheme in Xcode for `dev`, `staging`, and `production`, each passing the matching `APP_FLAVOR` via **Build Settings → DART_DEFINES** or `--dart-define` on the Flutter CLI.
+Android flavors are fully wired in Gradle. On iOS, **`--flavor` is not used** — pass `APP_FLAVOR` via `--dart-define` instead (the run scripts detect the target platform automatically).
 
-Recommended bundle identifiers:
-
-| Flavor | Bundle ID |
-|--------|-----------|
-| dev | `com.uplert.uplert.dev` |
-| staging | `com.uplert.uplert.staging` |
-| production | `com.uplert.uplert` |
+Optional: duplicate the Runner scheme in Xcode for `dev`, `staging`, and `production` with matching `Debug-{flavor}` build configurations if you need distinct bundle IDs on iOS.
 
 ## Regenerate branding assets
 
