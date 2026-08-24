@@ -1137,6 +1137,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Value is out of range'**
   String get validationRange;
+
+  /// No description provided for @notificationSettingsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions, quiet hours, and test alerts'**
+  String get notificationSettingsSubtitle;
+
+  /// No description provided for @notificationPermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions'**
+  String get notificationPermissions;
+
+  /// No description provided for @systemPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'System notification permission'**
+  String get systemPermission;
+
+  /// No description provided for @permissionGranted.
+  ///
+  /// In en, this message translates to:
+  /// **'Granted'**
+  String get permissionGranted;
+
+  /// No description provided for @permissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Denied — tap to request'**
+  String get permissionDenied;
+
+  /// No description provided for @permissionProvisional.
+  ///
+  /// In en, this message translates to:
+  /// **'Provisional'**
+  String get permissionProvisional;
+
+  /// No description provided for @permissionUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get permissionUnknown;
+
+  /// No description provided for @masterMute.
+  ///
+  /// In en, this message translates to:
+  /// **'Master mute'**
+  String get masterMute;
+
+  /// No description provided for @masterMuteSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Silence all notification banners'**
+  String get masterMuteSubtitle;
+
+  /// No description provided for @quietHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet hours'**
+  String get quietHours;
+
+  /// No description provided for @quietHoursSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Suppress alerts during configured hours'**
+  String get quietHoursSubtitle;
+
+  /// No description provided for @testNotification.
+  ///
+  /// In en, this message translates to:
+  /// **'Send test notification'**
+  String get testNotification;
+
+  /// No description provided for @testNotificationSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Test notification sent'**
+  String get testNotificationSent;
+
+  /// No description provided for @testNotificationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulates an inbound push and records it in the alerts inbox.'**
+  String get testNotificationHint;
 }
 
 class _AppLocalizationsDelegate

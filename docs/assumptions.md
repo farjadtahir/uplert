@@ -50,3 +50,11 @@ Documented decisions for Phase 1 defaults. Update this file when assumptions cha
 21. **Multi-step form** — Basics, Schedule, Alerting, Advanced with inline validation and unsaved-changes guard via `PopScope`.
 22. **URL normalization** — trims input, prepends `https://` for HTTP/HTTPS/keyword types, lowercases host.
 23. **Test check** — edit mode uses `checkNow(id)`; add mode uses `testCheckDraft(Monitor)` which simulates a response in mock mode until the live API supports draft checks.
+
+## Phase 5 (notifications)
+
+24. **Local presentation only in Phase 5** — `flutter_local_notifications` presents alerts; FCM/Firebase init is deferred until `google-services.json` / `GoogleService-Info.plist` are added.
+25. **Mock push transport** — Settings → Notifications → “Send test notification” simulates a data-only FCM payload via `MockPushTransport`.
+26. **Android channels** — IDs follow `uplert_{priority}_{soundId}_v1`; custom sound files still stubbed (`assets/sounds/.gitkeep`).
+27. **Quiet hours + master mute** — suppress OS banners but alerts are always recorded in the inbox history.
+28. **Deep links** — `uplert://monitors/{id}` and `uplert://incidents/{id}` registered on Android/iOS; notification tap and alerts inbox navigate via go_router.

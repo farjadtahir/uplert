@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/di/providers.dart';
+import '../../../core/routing/routes.dart';
 import '../../../core/theme/uplert_tokens.dart';
 import '../../../core/widgets/empty_error_state.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../shell/presentation/app_shell.dart';
 
 final alertsProvider = FutureProvider.autoDispose((ref) {
   return ref.watch(alertRepositoryProvider).listAlertHistory();
@@ -73,6 +76,14 @@ class AlertsScreen extends ConsumerWidget {
                 onTap: () async {
                   await ref.read(alertRepositoryProvider).markRead(alert.id);
                   ref.invalidate(alertsProvider);
+                  ref.invalidate(unreadAlertsCountProvider);
+                  if (!context.mounted) return;
+                  context.push(
+                    Routes.fromAlert(
+                      monitorId: alert.monitorId,
+                      incidentId: alert.incidentId,
+                    ),
+                  );
                 },
               );
             },

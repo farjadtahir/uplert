@@ -12,6 +12,7 @@ import '../../features/incidents/presentation/incident_detail_screen.dart';
 import '../../features/incidents/presentation/incidents_screen.dart';
 import '../../features/monitors/presentation/monitor_detail_screen.dart';
 import '../../features/monitors/presentation/monitor_form_screen.dart';
+import '../../features/settings/presentation/notifications_settings_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/shell/presentation/app_shell.dart';
 import 'routes.dart';
@@ -116,6 +117,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => IncidentDetailScreen(
           incidentId: state.pathParameters['id']!,
         ),
+      ),
+      GoRoute(
+        path: Routes.notificationsSettings,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const NotificationsSettingsScreen(),
       ),
     ],
   );

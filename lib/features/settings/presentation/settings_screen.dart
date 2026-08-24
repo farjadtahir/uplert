@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/config/env.dart';
 import '../../../core/di/providers.dart';
+import '../../../core/routing/routes.dart';
 import '../../../core/domain/enums.dart';
 import '../../../core/theme/theme_controller.dart';
 import '../../../core/theme/uplert_tokens.dart';
@@ -189,9 +191,8 @@ class SettingsScreen extends ConsumerWidget {
                     SettingsNavTile(
                       icon: Icons.notifications_outlined,
                       title: l10n.notifications,
-                      subtitle: l10n.comingInLaterPhase,
-                      trailing: SettingsSoonBadge(label: l10n.comingSoon),
-                      onTap: () {},
+                      subtitle: l10n.notificationSettingsSubtitle,
+                      onTap: () => context.push(Routes.notificationsSettings),
                     ),
                     SettingsNavTile(
                       icon: Icons.lock_outline,

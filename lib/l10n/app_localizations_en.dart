@@ -607,4 +607,48 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get validationRange => 'Value is out of range';
+
+  @override
+  String get notificationSettingsSubtitle =>
+      'Permissions, quiet hours, and test alerts';
+
+  @override
+  String get notificationPermissions => 'Permissions';
+
+  @override
+  String get systemPermission => 'System notification permission';
+
+  @override
+  String get permissionGranted => 'Granted';
+
+  @override
+  String get permissionDenied => 'Denied — tap to request';
+
+  @override
+  String get permissionProvisional => 'Provisional';
+
+  @override
+  String get permissionUnknown => 'Unknown';
+
+  @override
+  String get masterMute => 'Master mute';
+
+  @override
+  String get masterMuteSubtitle => 'Silence all notification banners';
+
+  @override
+  String get quietHours => 'Quiet hours';
+
+  @override
+  String get quietHoursSubtitle => 'Suppress alerts during configured hours';
+
+  @override
+  String get testNotification => 'Send test notification';
+
+  @override
+  String get testNotificationSent => 'Test notification sent';
+
+  @override
+  String get testNotificationHint =>
+      'Simulates an inbound push and records it in the alerts inbox.';
 }

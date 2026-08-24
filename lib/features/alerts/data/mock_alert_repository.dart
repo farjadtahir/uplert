@@ -39,6 +39,12 @@ class MockAlertRepository implements AlertRepository {
   }
 
   @override
+  Future<AlertHistoryItem> recordDelivered(AlertHistoryItem item) async {
+    _seed.alerts.insert(0, item);
+    return item;
+  }
+
+  @override
   Future<List<NotificationProfile>> listProfiles() async => _seed.profiles;
 
   @override

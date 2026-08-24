@@ -270,5 +270,19 @@
   "back": "Back",
   "validationRequired": "This field is required",
   "validationInvalid": "Enter a valid value",
-  "validationRange": "Value is out of range"
+  "validationRange": "Value is out of range",
+  "notificationSettingsSubtitle": "Permissions, quiet hours, and test alerts",
+  "notificationPermissions": "Permissions",
+  "systemPermission": "System notification permission",
+  "permissionGranted": "Granted",
+  "permissionDenied": "Denied — tap to request",
+  "permissionProvisional": "Provisional",
+  "permissionUnknown": "Unknown",
+  "masterMute": "Master mute",
+  "masterMuteSubtitle": "Silence all notification banners",
+  "quietHours": "Quiet hours",
+  "quietHoursSubtitle": "Suppress alerts during configured hours",
+  "testNotification": "Send test notification",
+  "testNotificationSent": "Test notification sent",
+  "testNotificationHint": "Simulates an inbound push and records it in the alerts inbox."
 }

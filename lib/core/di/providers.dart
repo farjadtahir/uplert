@@ -13,6 +13,11 @@ import '../../features/monitors/domain/monitor_repository.dart';
 import '../../features/settings/data/mock_settings_repository.dart';
 import '../../features/settings/domain/settings_repository.dart';
 import '../config/env.dart';
+import '../notifications/local_notification_service.dart';
+import '../notifications/mock_push_transport.dart';
+import '../notifications/notification_bootstrap.dart';
+import '../notifications/notification_coordinator.dart';
+import '../notifications/notification_permission_service.dart';
 
 final passcodeServiceProvider = Provider<PasscodeService>((ref) {
   return PasscodeService();
@@ -55,4 +60,36 @@ final settingsRepositoryProvider = Provider<SettingsRepository>((ref) {
     return MockSettingsRepository(ref.watch(mockSeedProvider));
   }
   return MockSettingsRepository(ref.watch(mockSeedProvider));
+});
+
+final localNotificationServiceProvider = Provider<LocalNotificationService>(
+  (ref) => LocalNotificationService(),
+);
+
+final notificationPermissionServiceProvider =
+    Provider<NotificationPermissionService>(
+  (ref) => const NotificationPermissionService(),
+);
+
+final notificationCoordinatorProvider = Provider<NotificationCoordinator>((ref) {
+  return NotificationCoordinator(
+    alertRepository: ref.watch(alertRepositoryProvider),
+    settingsRepository: ref.watch(settingsRepositoryProvider),
+    localNotifications: ref.watch(localNotificationServiceProvider),
+  );
+});
+
+final mockPushTransportProvider = Provider<MockPushTransport>((ref) {
+  return MockPushTransport(
+    coordinator: ref.watch(notificationCoordinatorProvider),
+    seed: ref.watch(mockSeedProvider),
+  );
+});
+
+final notificationBootstrapProvider = Provider<NotificationBootstrap>((ref) {
+  return NotificationBootstrap(
+    localNotifications: ref.watch(localNotificationServiceProvider),
+    coordinator: ref.watch(notificationCoordinatorProvider),
+    permissionService: ref.watch(notificationPermissionServiceProvider),
+  );
 });

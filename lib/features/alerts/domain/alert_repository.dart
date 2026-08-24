@@ -11,6 +11,8 @@ abstract class AlertRepository {
 
   Future<void> clearAll();
 
+  Future<AlertHistoryItem> recordDelivered(AlertHistoryItem item);
+
   Future<List<NotificationProfile>> listProfiles();
 
   Future<NotificationProfile> upsertProfile(NotificationProfile profile);
