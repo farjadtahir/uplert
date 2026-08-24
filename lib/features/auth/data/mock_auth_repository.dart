@@ -31,6 +31,17 @@ class MockAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<void> changePasscode(String current, String newPasscode) async {
+    await _passcodeService.changePasscode(current, newPasscode);
+  }
+
+  @override
+  Future<void> clearPasscode() async {
+    await _passcodeService.clearPasscode();
+    await signOut();
+  }
+
+  @override
   Future<AuthSession> unlockWithPasscode(String passcode) async {
     await Future<void>.delayed(const Duration(milliseconds: 120));
     final valid = await _passcodeService.verify(passcode);
@@ -43,9 +54,23 @@ class MockAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<AuthSession> unlockWithBiometrics() async {
+    await Future<void>.delayed(const Duration(milliseconds: 80));
+    if (!await hasPasscode()) {
+      throw AuthFailure('Passcode is not configured.');
+    }
+    _session = _seed.session;
+    _controller.add(_session);
+    return _session!;
+  }
+
+  @override
   Future<void> signOut({bool everywhere = false}) async {
     _session = null;
     _controller.add(null);
+    if (everywhere) {
+      _seed.sessions.clear();
+    }
   }
 
   @override

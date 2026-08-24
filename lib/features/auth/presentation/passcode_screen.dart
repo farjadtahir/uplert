@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/config/env.dart';
+import '../../../core/di/providers.dart';
 import '../../../core/theme/uplert_tokens.dart';
 import '../../../core/widgets/passcode_keypad.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../settings/presentation/settings_screen.dart';
 import 'auth_controller.dart';
 
 enum _PasscodeStep { enter, confirm }
@@ -22,6 +24,36 @@ class _PasscodeScreenState extends ConsumerState<PasscodeScreen> {
   _PasscodeStep _step = _PasscodeStep.enter;
   bool _submitting = false;
   bool _shake = false;
+  bool? _biometricsAvailable;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadBiometrics();
+  }
+
+  Future<void> _loadBiometrics() async {
+    final available = await ref.read(biometricServiceProvider).isAvailable();
+    if (mounted) setState(() => _biometricsAvailable = available);
+  }
+
+  Future<void> _tryBiometrics() async {
+    if (_submitting) return;
+    setState(() => _submitting = true);
+    final ok = await ref.read(authControllerProvider).unlockWithBiometrics();
+    if (!mounted) return;
+    if (!ok) {
+      setState(() => _submitting = false);
+      final auth = ref.read(authControllerProvider);
+      if (auth.error != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(auth.error!)),
+        );
+      }
+    } else {
+      setState(() => _submitting = false);
+    }
+  }
 
   Future<void> _submit(String passcode) async {
     if (_submitting) return;
@@ -29,6 +61,15 @@ class _PasscodeScreenState extends ConsumerState<PasscodeScreen> {
 
     final auth = ref.read(authControllerProvider);
     final l10n = AppLocalizations.of(context);
+
+    if (auth.isLockedOut) {
+      setState(() => _submitting = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.lockoutMessage(_lockoutSeconds(auth)))),
+      );
+      return;
+    }
+
     var ok = false;
 
     if (auth.needsPasscodeSetup) {
@@ -64,6 +105,12 @@ class _PasscodeScreenState extends ConsumerState<PasscodeScreen> {
     if (!mounted) return;
 
     if (!ok) {
+      final message = auth.error == 'locked_out'
+          ? l10n.lockoutMessage(_lockoutSeconds(auth))
+          : auth.error == 'wiped'
+              ? l10n.dataWipedMessage
+              : (auth.error ?? l10n.passcodeFailed);
+
       setState(() {
         _submitting = false;
         _digits = '';
@@ -74,7 +121,7 @@ class _PasscodeScreenState extends ConsumerState<PasscodeScreen> {
         }
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(auth.error ?? l10n.passcodeFailed)),
+        SnackBar(content: Text(message)),
       );
       await Future<void>.delayed(const Duration(milliseconds: 400));
       if (mounted) setState(() => _shake = false);
@@ -84,12 +131,17 @@ class _PasscodeScreenState extends ConsumerState<PasscodeScreen> {
     setState(() => _submitting = false);
   }
 
+  int _lockoutSeconds(AuthController auth) {
+    return auth.lockoutRemaining?.inSeconds ?? 0;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
     final theme = Theme.of(context);
     final auth = ref.watch(authControllerProvider);
+    final settingsAsync = ref.watch(settingsProvider);
 
     final title = auth.needsPasscodeSetup
         ? (_step == _PasscodeStep.enter
@@ -102,6 +154,13 @@ class _PasscodeScreenState extends ConsumerState<PasscodeScreen> {
             ? l10n.createPasscodeBody
             : l10n.confirmPasscodeBody)
         : l10n.enterPasscodeBody;
+
+    final showBiometrics = !auth.needsPasscodeSetup &&
+        _biometricsAvailable == true &&
+        settingsAsync.maybeWhen(
+          data: (s) => s.biometricUnlockEnabled,
+          orElse: () => false,
+        );
 
     return Scaffold(
       body: SafeArea(
@@ -159,6 +218,16 @@ class _PasscodeScreenState extends ConsumerState<PasscodeScreen> {
                       ),
                       textAlign: TextAlign.center,
                     ),
+                    if (auth.isLockedOut) ...[
+                      SizedBox(height: tokens.space2),
+                      Text(
+                        l10n.lockoutMessage(_lockoutSeconds(auth)),
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          color: theme.colorScheme.error,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -166,11 +235,19 @@ class _PasscodeScreenState extends ConsumerState<PasscodeScreen> {
               PasscodeKeypad(
                 length: auth.passcodeLength,
                 digits: _digits,
-                enabled: !_submitting,
+                enabled: !_submitting && !auth.isLockedOut,
                 error: _shake,
                 onChanged: (value) => setState(() => _digits = value),
                 onSubmitted: _submit,
               ),
+              if (showBiometrics) ...[
+                SizedBox(height: tokens.space4),
+                TextButton.icon(
+                  onPressed: _submitting ? null : _tryBiometrics,
+                  icon: const Icon(Icons.fingerprint),
+                  label: Text(l10n.useBiometrics),
+                ),
+              ],
               const Spacer(flex: 2),
             ],
           ),

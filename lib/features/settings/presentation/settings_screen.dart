@@ -197,9 +197,8 @@ class SettingsScreen extends ConsumerWidget {
                     SettingsNavTile(
                       icon: Icons.lock_outline,
                       title: l10n.security,
-                      subtitle: l10n.passcodeProtected,
-                      trailing: SettingsSoonBadge(label: l10n.comingSoon),
-                      onTap: () {},
+                      subtitle: l10n.securitySettingsSubtitle,
+                      onTap: () => context.push(Routes.securitySettings),
                     ),
                     SettingsNavTile(
                       icon: Icons.sync_outlined,

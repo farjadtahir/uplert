@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/security/biometric_service.dart';
+import '../../core/security/failed_attempt_service.dart';
 import '../../core/security/passcode_service.dart';
 import '../../features/alerts/data/mock_alert_repository.dart';
 import '../../features/alerts/domain/alert_repository.dart';
@@ -21,6 +23,14 @@ import '../notifications/notification_permission_service.dart';
 
 final passcodeServiceProvider = Provider<PasscodeService>((ref) {
   return PasscodeService();
+});
+
+final failedAttemptServiceProvider = Provider<FailedAttemptService>((ref) {
+  return FailedAttemptService();
+});
+
+final biometricServiceProvider = Provider<BiometricService>((ref) {
+  return BiometricService();
 });
 
 final mockSeedProvider = Provider<MockSeed>((ref) {

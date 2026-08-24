@@ -1221,6 +1221,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Simulates an inbound push and records it in the alerts inbox.'**
   String get testNotificationHint;
+
+  /// No description provided for @securitySettingsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Passcode, biometrics, auto-lock, and sessions'**
+  String get securitySettingsSubtitle;
+
+  /// No description provided for @passcodeSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Passcode'**
+  String get passcodeSection;
+
+  /// No description provided for @changePasscode.
+  ///
+  /// In en, this message translates to:
+  /// **'Change passcode'**
+  String get changePasscode;
+
+  /// No description provided for @passcodeChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Passcode updated'**
+  String get passcodeChanged;
+
+  /// No description provided for @enterCurrentPasscode.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter current passcode'**
+  String get enterCurrentPasscode;
+
+  /// No description provided for @passcodeLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Passcode length'**
+  String get passcodeLength;
+
+  /// No description provided for @passcodeLengthLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{digits}-digit passcode'**
+  String passcodeLengthLabel(int digits);
+
+  /// No description provided for @changePasscodeToUpdateLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Change your passcode to switch length.'**
+  String get changePasscodeToUpdateLength;
+
+  /// No description provided for @biometricsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Biometrics'**
+  String get biometricsSection;
+
+  /// No description provided for @biometricUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Biometric unlock'**
+  String get biometricUnlock;
+
+  /// No description provided for @biometricUnlockSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Use Face ID, Touch ID, or fingerprint'**
+  String get biometricUnlockSubtitle;
+
+  /// No description provided for @biometricUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available on this device'**
+  String get biometricUnavailable;
+
+  /// No description provided for @useBiometrics.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock with biometrics'**
+  String get useBiometrics;
+
+  /// No description provided for @autoLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-lock'**
+  String get autoLock;
+
+  /// No description provided for @autoLockImmediately.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get autoLockImmediately;
+
+  /// No description provided for @autoLockOneMinute.
+  ///
+  /// In en, this message translates to:
+  /// **'1 min'**
+  String get autoLockOneMinute;
+
+  /// No description provided for @autoLockFiveMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'5 min'**
+  String get autoLockFiveMinutes;
+
+  /// No description provided for @autoLockFifteenMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'15 min'**
+  String get autoLockFifteenMinutes;
+
+  /// No description provided for @autoLockNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get autoLockNever;
+
+  /// No description provided for @privacySection.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get privacySection;
+
+  /// No description provided for @obscureAppSwitcher.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide in app switcher'**
+  String get obscureAppSwitcher;
+
+  /// No description provided for @obscureAppSwitcherSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Blur content when app is backgrounded'**
+  String get obscureAppSwitcherSubtitle;
+
+  /// No description provided for @blockScreenshots.
+  ///
+  /// In en, this message translates to:
+  /// **'Block screenshots'**
+  String get blockScreenshots;
+
+  /// No description provided for @blockScreenshotsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prevent screenshots on Android'**
+  String get blockScreenshotsSubtitle;
+
+  /// No description provided for @wipeAfterTenFailures.
+  ///
+  /// In en, this message translates to:
+  /// **'Wipe after 10 failures'**
+  String get wipeAfterTenFailures;
+
+  /// No description provided for @wipeAfterTenFailuresSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear passcode after repeated failed attempts'**
+  String get wipeAfterTenFailuresSubtitle;
+
+  /// No description provided for @certificatePinning.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate pinning'**
+  String get certificatePinning;
+
+  /// No description provided for @certificatePinningSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin TLS certificates for self-hosted API'**
+  String get certificatePinningSubtitle;
+
+  /// No description provided for @activeSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'Active sessions'**
+  String get activeSessions;
+
+  /// No description provided for @signOutEverywhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out everywhere'**
+  String get signOutEverywhere;
+
+  /// No description provided for @signOutEverywhereSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke all registered devices'**
+  String get signOutEverywhereSubtitle;
+
+  /// No description provided for @lockoutMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Try again in {seconds}s.'**
+  String lockoutMessage(int seconds);
+
+  /// No description provided for @dataWipedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many failed attempts. Passcode was reset.'**
+  String get dataWipedMessage;
 }
 
 class _AppLocalizationsDelegate

@@ -8,6 +8,8 @@ abstract final class Routes {
   static const alerts = '/app/alerts';
   static const settings = '/app/settings';
   static const notificationsSettings = '/app/settings/notifications';
+  static const securitySettings = '/app/settings/security';
+  static const changePasscode = '/app/settings/security/change-passcode';
 
   static const monitorDetail = '/app/monitors/:id';
   static String monitorDetailPath(String id) => '/app/monitors/$id';

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/di/providers.dart';
 import 'core/routing/app_router.dart';
+import 'core/security/app_lifecycle_lock.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_controller.dart';
 import 'l10n/app_localizations.dart';
@@ -32,20 +33,22 @@ class _UplertAppState extends ConsumerState<UplertApp> {
     final router = ref.watch(appRouterProvider);
     final themeState = ref.watch(themeControllerProvider);
 
-    return MaterialApp.router(
-      title: 'Uplert',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(),
-      darkTheme: AppTheme.dark(amoled: themeState.amoledBlack),
-      themeMode: themeState.themeMode,
-      routerConfig: router,
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      supportedLocales: AppLocalizations.supportedLocales,
+    return AppLifecycleLock(
+      child: MaterialApp.router(
+        title: 'Uplert',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light(),
+        darkTheme: AppTheme.dark(amoled: themeState.amoledBlack),
+        themeMode: themeState.themeMode,
+        routerConfig: router,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+      ),
     );
   }
 }

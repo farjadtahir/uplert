@@ -97,6 +97,13 @@ class PasscodeService {
     await _store.delete(_lengthKey);
   }
 
+  Future<void> changePasscode(String current, String newPasscode) async {
+    if (!await verify(current)) {
+      throw PasscodeFailure('Incorrect passcode.');
+    }
+    await setPasscode(newPasscode);
+  }
+
   bool _isValid(String passcode) {
     if (passcode.length != 4 && passcode.length != 6) return false;
     return RegExp(r'^\d+$').hasMatch(passcode);

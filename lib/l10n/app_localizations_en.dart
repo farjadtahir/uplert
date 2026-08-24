@@ -651,4 +651,113 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get testNotificationHint =>
       'Simulates an inbound push and records it in the alerts inbox.';
+
+  @override
+  String get securitySettingsSubtitle =>
+      'Passcode, biometrics, auto-lock, and sessions';
+
+  @override
+  String get passcodeSection => 'Passcode';
+
+  @override
+  String get changePasscode => 'Change passcode';
+
+  @override
+  String get passcodeChanged => 'Passcode updated';
+
+  @override
+  String get enterCurrentPasscode => 'Enter current passcode';
+
+  @override
+  String get passcodeLength => 'Passcode length';
+
+  @override
+  String passcodeLengthLabel(int digits) {
+    return '$digits-digit passcode';
+  }
+
+  @override
+  String get changePasscodeToUpdateLength =>
+      'Change your passcode to switch length.';
+
+  @override
+  String get biometricsSection => 'Biometrics';
+
+  @override
+  String get biometricUnlock => 'Biometric unlock';
+
+  @override
+  String get biometricUnlockSubtitle => 'Use Face ID, Touch ID, or fingerprint';
+
+  @override
+  String get biometricUnavailable => 'Not available on this device';
+
+  @override
+  String get useBiometrics => 'Unlock with biometrics';
+
+  @override
+  String get autoLock => 'Auto-lock';
+
+  @override
+  String get autoLockImmediately => 'Now';
+
+  @override
+  String get autoLockOneMinute => '1 min';
+
+  @override
+  String get autoLockFiveMinutes => '5 min';
+
+  @override
+  String get autoLockFifteenMinutes => '15 min';
+
+  @override
+  String get autoLockNever => 'Never';
+
+  @override
+  String get privacySection => 'Privacy';
+
+  @override
+  String get obscureAppSwitcher => 'Hide in app switcher';
+
+  @override
+  String get obscureAppSwitcherSubtitle =>
+      'Blur content when app is backgrounded';
+
+  @override
+  String get blockScreenshots => 'Block screenshots';
+
+  @override
+  String get blockScreenshotsSubtitle => 'Prevent screenshots on Android';
+
+  @override
+  String get wipeAfterTenFailures => 'Wipe after 10 failures';
+
+  @override
+  String get wipeAfterTenFailuresSubtitle =>
+      'Clear passcode after repeated failed attempts';
+
+  @override
+  String get certificatePinning => 'Certificate pinning';
+
+  @override
+  String get certificatePinningSubtitle =>
+      'Pin TLS certificates for self-hosted API';
+
+  @override
+  String get activeSessions => 'Active sessions';
+
+  @override
+  String get signOutEverywhere => 'Sign out everywhere';
+
+  @override
+  String get signOutEverywhereSubtitle => 'Revoke all registered devices';
+
+  @override
+  String lockoutMessage(int seconds) {
+    return 'Too many attempts. Try again in ${seconds}s.';
+  }
+
+  @override
+  String get dataWipedMessage =>
+      'Too many failed attempts. Passcode was reset.';
 }

@@ -284,5 +284,48 @@
   "quietHoursSubtitle": "Suppress alerts during configured hours",
   "testNotification": "Send test notification",
   "testNotificationSent": "Test notification sent",
-  "testNotificationHint": "Simulates an inbound push and records it in the alerts inbox."
+  "testNotificationHint": "Simulates an inbound push and records it in the alerts inbox.",
+  "securitySettingsSubtitle": "Passcode, biometrics, auto-lock, and sessions",
+  "passcodeSection": "Passcode",
+  "changePasscode": "Change passcode",
+  "passcodeChanged": "Passcode updated",
+  "enterCurrentPasscode": "Enter current passcode",
+  "passcodeLength": "Passcode length",
+  "passcodeLengthLabel": "{digits}-digit passcode",
+  "@passcodeLengthLabel": {
+    "placeholders": {
+      "digits": { "type": "int" }
+    }
+  },
+  "changePasscodeToUpdateLength": "Change your passcode to switch length.",
+  "biometricsSection": "Biometrics",
+  "biometricUnlock": "Biometric unlock",
+  "biometricUnlockSubtitle": "Use Face ID, Touch ID, or fingerprint",
+  "biometricUnavailable": "Not available on this device",
+  "useBiometrics": "Unlock with biometrics",
+  "autoLock": "Auto-lock",
+  "autoLockImmediately": "Now",
+  "autoLockOneMinute": "1 min",
+  "autoLockFiveMinutes": "5 min",
+  "autoLockFifteenMinutes": "15 min",
+  "autoLockNever": "Never",
+  "privacySection": "Privacy",
+  "obscureAppSwitcher": "Hide in app switcher",
+  "obscureAppSwitcherSubtitle": "Blur content when app is backgrounded",
+  "blockScreenshots": "Block screenshots",
+  "blockScreenshotsSubtitle": "Prevent screenshots on Android",
+  "wipeAfterTenFailures": "Wipe after 10 failures",
+  "wipeAfterTenFailuresSubtitle": "Clear passcode after repeated failed attempts",
+  "certificatePinning": "Certificate pinning",
+  "certificatePinningSubtitle": "Pin TLS certificates for self-hosted API",
+  "activeSessions": "Active sessions",
+  "signOutEverywhere": "Sign out everywhere",
+  "signOutEverywhereSubtitle": "Revoke all registered devices",
+  "lockoutMessage": "Too many attempts. Try again in {seconds}s.",
+  "@lockoutMessage": {
+    "placeholders": {
+      "seconds": { "type": "int" }
+    }
+  },
+  "dataWipedMessage": "Too many failed attempts. Passcode was reset."
 }

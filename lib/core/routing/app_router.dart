@@ -12,7 +12,9 @@ import '../../features/incidents/presentation/incident_detail_screen.dart';
 import '../../features/incidents/presentation/incidents_screen.dart';
 import '../../features/monitors/presentation/monitor_detail_screen.dart';
 import '../../features/monitors/presentation/monitor_form_screen.dart';
+import '../../features/settings/presentation/change_passcode_screen.dart';
 import '../../features/settings/presentation/notifications_settings_screen.dart';
+import '../../features/settings/presentation/security_settings_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/shell/presentation/app_shell.dart';
 import 'routes.dart';
@@ -122,6 +124,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: Routes.notificationsSettings,
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const NotificationsSettingsScreen(),
+      ),
+      GoRoute(
+        path: Routes.securitySettings,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const SecuritySettingsScreen(),
+      ),
+      GoRoute(
+        path: Routes.changePasscode,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const ChangePasscodeScreen(),
       ),
     ],
   );

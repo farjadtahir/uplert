@@ -9,7 +9,13 @@ abstract class AuthRepository {
 
   Future<void> setupPasscode(String passcode);
 
+  Future<void> changePasscode(String current, String newPasscode);
+
+  Future<void> clearPasscode();
+
   Future<AuthSession> unlockWithPasscode(String passcode);
+
+  Future<AuthSession> unlockWithBiometrics();
 
   Future<void> signOut({bool everywhere = false});
 
