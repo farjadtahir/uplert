@@ -151,7 +151,8 @@ class MockMonitorRepository implements MonitorRepository {
   @override
   Future<CheckResult> checkNow(String id) async {
     await Future<void>.delayed(const Duration(milliseconds: 400));
-    final monitor = await getMonitor(id);
+    final i = _seed.monitors.indexWhere((m) => m.id == id);
+    final monitor = _seed.monitors[i];
     final result = CheckResult(
       id: 'chk_now_${DateTime.now().millisecondsSinceEpoch}',
       monitorId: id,
@@ -163,6 +164,11 @@ class MockMonitorRepository implements MonitorRepository {
       isDegraded: monitor.currentStatus == MonitorStatus.degraded,
     );
     _seed.checksByMonitor.putIfAbsent(id, () => []).insert(0, result);
+    _seed.monitors[i] = monitor.copyWith(
+      lastCheckedAt: result.timestamp,
+      updatedAt: result.timestamp,
+    );
+    _emit();
     return result;
   }
 

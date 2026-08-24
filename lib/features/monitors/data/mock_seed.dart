@@ -39,13 +39,13 @@ class MockSeed {
 
   void _build({required int monitorCount}) {
     session = AuthSession(
-      user: const AuthUser(
+      user: AuthUser(
         id: 'user_demo',
         email: 'demo@uplert.app',
         name: 'Demo Operator',
         plan: 'pro',
         monitorLimit: 500,
-        monitorUsage: 48,
+        monitorUsage: monitorCount,
       ),
       tokens: AuthTokens(
         accessToken: 'mock_access_token',
@@ -205,6 +205,7 @@ class MockSeed {
         monitorId: id,
         status: status,
         baselineMs: responseMs ?? 120,
+        sampleCount: monitorCount > 100 ? 24 : 96,
       );
 
       if (monitor.monitorType == MonitorType.sslExpiry ||
@@ -318,9 +319,10 @@ class MockSeed {
     required String monitorId,
     required MonitorStatus status,
     required int baselineMs,
+    int sampleCount = 96,
   }) {
     final results = <CheckResult>[];
-    for (var i = 0; i < 96; i++) {
+    for (var i = 0; i < sampleCount; i++) {
       final ts = now.subtract(Duration(minutes: 15 * i));
       final isDownWindow = status == MonitorStatus.down && i < 6;
       final isDegradedWindow = status == MonitorStatus.degraded && i < 8;

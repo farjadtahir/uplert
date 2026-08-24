@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/accessibility/accessibility_utils.dart';
 import '../../../../core/theme/uplert_tokens.dart';
 import '../../../../l10n/app_localizations.dart';
 
@@ -134,8 +135,8 @@ class _NavItem extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(tokens.radiusMd),
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            curve: Curves.easeOut,
+            duration: motionDuration(context),
+            curve: motionCurve(context),
             padding: EdgeInsets.symmetric(
               vertical: tokens.space2,
             ),

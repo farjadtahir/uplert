@@ -1,6 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/accessibility/chart_semantics.dart';
 import '../../../../core/theme/uplert_tokens.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../monitors/domain/check_result.dart';
@@ -52,7 +53,12 @@ class ResponseTimeChart extends StatelessWidget {
 
     final maxY = spots.map((s) => s.y).reduce((a, b) => a > b ? a : b);
 
-    return SizedBox(
+    return ChartSemantics(
+      label: l10n.responseTimeChartSummary(
+        checks.length,
+        spots.isNotEmpty ? spots.last.y.toInt() : 0,
+      ),
+      child: SizedBox(
       height: 180,
       child: LineChart(
         LineChartData(
@@ -113,6 +119,7 @@ class ResponseTimeChart extends StatelessWidget {
           ),
         ),
       ),
+    ),
     );
   }
 }

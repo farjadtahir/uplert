@@ -26,6 +26,16 @@ String priorityLabel(AppLocalizations l10n, MonitorPriority priority) =>
       MonitorPriority.low => l10n.priorityLow,
     };
 
+String statusLabel(AppLocalizations l10n, MonitorStatus status) =>
+    switch (status) {
+      MonitorStatus.up => l10n.statusUp,
+      MonitorStatus.down => l10n.statusDown,
+      MonitorStatus.degraded => l10n.statusDegraded,
+      MonitorStatus.paused => l10n.statusPaused,
+      MonitorStatus.maintenance => l10n.statusMaintenance,
+      MonitorStatus.unknown => l10n.statusUnknown,
+    };
+
 Color statusColor(UplertTokens tokens, MonitorStatus status) =>
     switch (status) {
       MonitorStatus.up => tokens.statusUp,
@@ -146,7 +156,10 @@ class _MonitorCardBody extends StatelessWidget {
         ),
       ),
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
+      child: Semantics(
+        button: true,
+        label: '${monitor.name}, ${statusLabel(l10n, monitor.currentStatus)}',
+        child: InkWell(
         onTap: onTap,
         child: IntrinsicHeight(
           child: Row(
@@ -277,6 +290,7 @@ class _MonitorCardBody extends StatelessWidget {
             ],
           ),
         ),
+      ),
       ),
     );
   }

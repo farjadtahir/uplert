@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/di/providers.dart';
@@ -54,10 +56,42 @@ class DashboardListState {
 }
 
 class DashboardListController extends AutoDisposeNotifier<DashboardListState> {
+  StreamSubscription<List<Monitor>>? _statusSub;
+
   @override
   DashboardListState build() {
+    ref.onDispose(() => _statusSub?.cancel());
+    _statusSub = ref
+        .read(monitorRepositoryProvider)
+        .watchMonitorStatuses()
+        .listen(_onStatusBatch);
     Future.microtask(_loadInitial);
     return const DashboardListState();
+  }
+
+  void _onStatusBatch(List<Monitor> all) {
+    if (state.monitors.isEmpty) return;
+    final byId = {for (final m in all) m.id: m};
+    var changed = false;
+    final updated = state.monitors.map((m) {
+      final fresh = byId[m.id];
+      if (fresh != null && fresh != m) {
+        changed = true;
+        return fresh;
+      }
+      return m;
+    }).toList();
+    if (changed) {
+      state = state.copyWith(monitors: updated);
+    }
+  }
+
+  void _patchMonitor(Monitor monitor) {
+    final index = state.monitors.indexWhere((m) => m.id == monitor.id);
+    if (index < 0) return;
+    final monitors = [...state.monitors];
+    monitors[index] = monitor;
+    state = state.copyWith(monitors: monitors);
   }
 
   Future<void> _loadInitial() async {
@@ -126,13 +160,23 @@ class DashboardListController extends AutoDisposeNotifier<DashboardListState> {
   }
 
   Future<void> pauseMonitor(String id, {required bool paused}) async {
-    await ref.read(monitorRepositoryProvider).pauseMonitor(id, paused: paused);
-    await _loadInitial();
+    final updated =
+        await ref.read(monitorRepositoryProvider).pauseMonitor(id, paused: paused);
+    _patchMonitor(updated);
   }
 
   Future<void> checkNow(String id) async {
-    await ref.read(monitorRepositoryProvider).checkNow(id);
-    await _loadInitial();
+    final result = await ref.read(monitorRepositoryProvider).checkNow(id);
+    final index = state.monitors.indexWhere((m) => m.id == id);
+    if (index < 0) return;
+    final current = state.monitors[index];
+    _patchMonitor(
+      current.copyWith(
+        lastCheckedAt: result.timestamp,
+        lastResponseTimeMs: result.responseTimeMs ?? current.lastResponseTimeMs,
+        updatedAt: result.timestamp,
+      ),
+    );
   }
 
   Future<void> muteMonitor(String id) async {

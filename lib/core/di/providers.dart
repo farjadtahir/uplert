@@ -36,7 +36,7 @@ final biometricServiceProvider = Provider<BiometricService>((ref) {
 });
 
 final mockSeedProvider = Provider<MockSeed>((ref) {
-  return MockSeed(monitorCount: 48);
+  return MockSeed(monitorCount: Env.mockMonitorCount);
 });
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {

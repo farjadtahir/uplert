@@ -74,7 +74,9 @@ class _Pill extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
 
-    return Container(
+    return Semantics(
+      label: label,
+      child: Container(
       padding: EdgeInsets.symmetric(
         horizontal: tokens.space2,
         vertical: tokens.space1,
@@ -97,6 +99,7 @@ class _Pill extends StatelessWidget {
           ),
         ],
       ),
+    ),
     );
   }
 }

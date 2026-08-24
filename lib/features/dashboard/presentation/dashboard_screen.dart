@@ -4,10 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/connectivity/connectivity_status_provider.dart';
 import '../../../core/di/providers.dart';
 import '../../../core/domain/enums.dart';
 import '../../../core/routing/routes.dart';
 import '../../../core/theme/uplert_tokens.dart';
+import '../../../core/widgets/offline_banner.dart';
 import '../../../core/widgets/empty_error_state.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../monitors/domain/monitor_repository.dart';
@@ -79,10 +81,15 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           data: (s) => s.listDensity == ListDensity.compact,
           orElse: () => false,
         );
+    final offline = ref.watch(isOfflineProvider);
 
     return Scaffold(
       backgroundColor: theme.colorScheme.surface,
-      body: RefreshIndicator(
+      body: Column(
+        children: [
+          if (offline) const OfflineBanner(),
+          Expanded(
+            child: RefreshIndicator(
         onRefresh: _refresh,
         edgeOffset: MediaQuery.paddingOf(context).top + tokens.space8,
         child: summaryAsync.when(
@@ -323,6 +330,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             );
           },
         ),
+            ),
+          ),
+        ],
       ),
     );
   }

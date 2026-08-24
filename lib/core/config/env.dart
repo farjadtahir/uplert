@@ -26,6 +26,12 @@ abstract final class Env {
     defaultValue: false,
   );
 
+  /// Mock repository seed size. Use 500 for performance profiling.
+  static const int mockMonitorCount = int.fromEnvironment(
+    'MOCK_MONITOR_COUNT',
+    defaultValue: 500,
+  );
+
   static bool get isDev => appFlavor == 'dev';
   static bool get isStaging => appFlavor == 'staging';
   static bool get isProduction => appFlavor == 'production';

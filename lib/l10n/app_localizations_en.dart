@@ -876,4 +876,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get yesterday => 'Yesterday';
+
+  @override
+  String responseTimeChartSummary(int count, int latestMs) {
+    return 'Response time chart with $count checks, latest $latestMs milliseconds';
+  }
+
+  @override
+  String get passcodeDigitEntered => 'Digit entered';
+
+  @override
+  String get passcodeDigitEmpty => 'Digit empty';
+
+  @override
+  String get passcodeDelete => 'Delete';
+
+  @override
+  String passcodeDigit(String digit) {
+    return 'Digit $digit';
+  }
 }

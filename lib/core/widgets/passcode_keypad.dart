@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../theme/uplert_tokens.dart';
+import '../../l10n/app_localizations.dart';
 
 typedef PasscodeChanged = void Function(String digits);
 typedef PasscodeSubmitted = void Function(String digits);
@@ -28,6 +29,7 @@ class PasscodeKeypad extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -36,7 +38,9 @@ class PasscodeKeypad extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: List.generate(length, (index) {
             final filled = index < digits.length;
-            return Container(
+            return Semantics(
+              label: filled ? l10n.passcodeDigitEntered : l10n.passcodeDigitEmpty,
+              child: Container(
               width: 14,
               height: 14,
               margin: EdgeInsets.symmetric(horizontal: tokens.space2),
@@ -46,6 +50,7 @@ class PasscodeKeypad extends StatelessWidget {
                     ? (error ? theme.colorScheme.error : theme.colorScheme.primary)
                     : theme.colorScheme.outlineVariant,
               ),
+            ),
             );
           }),
         ),
@@ -64,11 +69,15 @@ class PasscodeKeypad extends StatelessWidget {
                 if (key.isEmpty) {
                   return SizedBox(width: tokens.space8 + tokens.space4);
                 }
-                return _KeyButton(
+                return Semantics(
+                  button: true,
+                  label: key == 'back' ? l10n.passcodeDelete : l10n.passcodeDigit(key),
+                  child: _KeyButton(
                   label: key == 'back' ? null : key,
                   icon: key == 'back' ? Icons.backspace_outlined : null,
                   enabled: enabled,
                   onTap: () => _handleKey(context, key),
+                ),
                 );
               }).toList(),
             ),

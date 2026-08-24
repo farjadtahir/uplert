@@ -1635,6 +1635,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Yesterday'**
   String get yesterday;
+
+  /// No description provided for @responseTimeChartSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Response time chart with {count} checks, latest {latestMs} milliseconds'**
+  String responseTimeChartSummary(int count, int latestMs);
+
+  /// No description provided for @passcodeDigitEntered.
+  ///
+  /// In en, this message translates to:
+  /// **'Digit entered'**
+  String get passcodeDigitEntered;
+
+  /// No description provided for @passcodeDigitEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Digit empty'**
+  String get passcodeDigitEmpty;
+
+  /// No description provided for @passcodeDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get passcodeDelete;
+
+  /// No description provided for @passcodeDigit.
+  ///
+  /// In en, this message translates to:
+  /// **'Digit {digit}'**
+  String passcodeDigit(String digit);
 }
 
 class _AppLocalizationsDelegate

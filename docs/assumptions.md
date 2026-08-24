@@ -13,7 +13,7 @@ Documented decisions for Phase 1 defaults. Update this file when assumptions cha
 
 5. **`USE_MOCK_DATA` defaults to `true`** so the app runs standalone. Switch with `--dart-define=USE_MOCK_DATA=false` once a live API exists.
 6. **Checks never run on device** — only the backend performs HTTP/ping/SSL/etc. “Check now” and “test check” are API calls.
-7. **Mock seed size is 48 monitors** in Phase 1 for fast iteration. Phase 8 performance work will seed 500.
+7. **Mock seed size defaults to 500 monitors** in Phase 8 for performance validation. Override with `--dart-define=MOCK_MONITOR_COUNT=48` for faster iteration.
 8. **Auth is device-local passcode only** — no email/password or server URL. First launch creates a 6-digit passcode stored as PBKDF2 hash in secure storage. Unlocking creates a local session for the mock/live repositories.
 9. **Theme preference** is stored in `SharedPreferences` locally in Phase 1. Account-level sync of appearance settings is deferred until settings API is wired.
 10. **Snake_case JSON** is the wire format in the API contract; Dart models use camelCase via `json_serializable` field rename (configured when live DTOs land). Phase 1 freezed `toJson` uses Dart field names for local/mock use.
@@ -73,3 +73,12 @@ Documented decisions for Phase 1 defaults. Update this file when assumptions cha
 35. **Incident detail** — timeline (started/acknowledged/resolved), root cause note field, acknowledge and resolve actions, link to monitor detail.
 36. **Analytics MVP** — dedicated `AnalyticsRepository` with mock data; 24h/7d/30d range selector; availability donut, uptime bar chart, incident frequency chart, slowest monitors list.
 37. **Alerts inbox** — filter chips (all/unread/down/recovered/degraded/SSL), grouped by day (today/yesterday/date), pull-to-refresh, unread badge invalidation on tap.
+
+## Phase 8 (polish, accessibility, golden tests, performance)
+
+38. **500-monitor mock seed** — default via `MOCK_MONITOR_COUNT` dart-define (500). Large seeds use 24 check samples per monitor instead of 96 to keep startup fast.
+39. **Dashboard incremental updates** — `watchMonitorStatuses` stream patches visible rows; swipe actions update a single card instead of reloading the full list.
+40. **Offline banner** — `connectivity_plus` stream shows cached-data banner on dashboard when offline; no crash on airplane mode.
+41. **Accessibility** — chart text summaries via `ChartSemantics`, passcode keypad labels, incident pill semantics, reduce-motion aware nav animations.
+42. **Golden tests** — light/dark/AMOLED snapshots for empty state and status pill in `test/golden/`.
+43. **Performance tests** — pagination and search benchmarks for 500-monitor seed.

@@ -383,5 +383,21 @@
   "alertTypeMaintenanceStart": "Maintenance started",
   "alertTypeMaintenanceEnd": "Maintenance ended",
   "today": "Today",
-  "yesterday": "Yesterday"
+  "yesterday": "Yesterday",
+  "responseTimeChartSummary": "Response time chart with {count} checks, latest {latestMs} milliseconds",
+  "@responseTimeChartSummary": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "latestMs": { "type": "int" }
+    }
+  },
+  "passcodeDigitEntered": "Digit entered",
+  "passcodeDigitEmpty": "Digit empty",
+  "passcodeDelete": "Delete",
+  "passcodeDigit": "Digit {digit}",
+  "@passcodeDigit": {
+    "placeholders": {
+      "digit": { "type": "String" }
+    }
+  }
 }

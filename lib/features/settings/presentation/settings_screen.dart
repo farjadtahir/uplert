@@ -7,8 +7,9 @@ import '../../../core/di/providers.dart';
 import '../../../core/routing/routes.dart';
 import '../../../core/domain/enums.dart';
 import '../../../core/theme/theme_controller.dart';
-import '../../../core/theme/uplert_tokens.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../core/theme/uplert_tokens.dart';
+import '../../../core/widgets/empty_error_state.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../domain/user_settings.dart';
 import 'auth_sign_out.dart';
@@ -35,7 +36,12 @@ class SettingsScreen extends ConsumerWidget {
       backgroundColor: theme.colorScheme.surface,
       body: settingsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) => Center(child: Text(l10n.errorGenericBody)),
+        error: (_, _) => ErrorState(
+          title: l10n.errorGenericTitle,
+          body: l10n.errorGenericBody,
+          retryLabel: l10n.retry,
+          onRetry: () => ref.invalidate(settingsProvider),
+        ),
         data: (settings) {
           return ListView(
             padding: EdgeInsets.only(bottom: tokens.space6),
