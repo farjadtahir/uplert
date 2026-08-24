@@ -1419,6 +1419,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Too many failed attempts. Passcode was reset.'**
   String get dataWipedMessage;
+
+  /// No description provided for @incidentStatusOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get incidentStatusOpen;
+
+  /// No description provided for @incidentStatusAcknowledged.
+  ///
+  /// In en, this message translates to:
+  /// **'Acknowledged'**
+  String get incidentStatusAcknowledged;
+
+  /// No description provided for @incidentStatusResolved.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolved'**
+  String get incidentStatusResolved;
+
+  /// No description provided for @incidentTimeline.
+  ///
+  /// In en, this message translates to:
+  /// **'Timeline'**
+  String get incidentTimeline;
+
+  /// No description provided for @incidentStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Incident started'**
+  String get incidentStarted;
+
+  /// No description provided for @incidentAcknowledged.
+  ///
+  /// In en, this message translates to:
+  /// **'Acknowledged'**
+  String get incidentAcknowledged;
+
+  /// No description provided for @incidentResolved.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolved'**
+  String get incidentResolved;
+
+  /// No description provided for @durationSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}s'**
+  String durationSeconds(int count);
+
+  /// No description provided for @durationMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}m'**
+  String durationMinutes(int count);
+
+  /// No description provided for @durationHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}h'**
+  String durationHours(int count);
+
+  /// No description provided for @incidentDurationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration: {duration}'**
+  String incidentDurationLabel(String duration);
+
+  /// No description provided for @affectedRegions.
+  ///
+  /// In en, this message translates to:
+  /// **'Affected regions'**
+  String get affectedRegions;
+
+  /// No description provided for @viewMonitor.
+  ///
+  /// In en, this message translates to:
+  /// **'View monitor'**
+  String get viewMonitor;
+
+  /// No description provided for @rootCauseNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Root cause note'**
+  String get rootCauseNote;
+
+  /// No description provided for @resolve.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolve'**
+  String get resolve;
+
+  /// No description provided for @analyticsRange24h.
+  ///
+  /// In en, this message translates to:
+  /// **'24 hours'**
+  String get analyticsRange24h;
+
+  /// No description provided for @analyticsRange7d.
+  ///
+  /// In en, this message translates to:
+  /// **'7 days'**
+  String get analyticsRange7d;
+
+  /// No description provided for @analyticsRange30d.
+  ///
+  /// In en, this message translates to:
+  /// **'30 days'**
+  String get analyticsRange30d;
+
+  /// No description provided for @analyticsAvailabilitySection.
+  ///
+  /// In en, this message translates to:
+  /// **'Monitor status'**
+  String get analyticsAvailabilitySection;
+
+  /// No description provided for @analyticsUptimeByMonitor.
+  ///
+  /// In en, this message translates to:
+  /// **'Uptime by monitor'**
+  String get analyticsUptimeByMonitor;
+
+  /// No description provided for @analyticsIncidentFrequency.
+  ///
+  /// In en, this message translates to:
+  /// **'Incident frequency'**
+  String get analyticsIncidentFrequency;
+
+  /// No description provided for @analyticsSlowestMonitors.
+  ///
+  /// In en, this message translates to:
+  /// **'Slowest monitors'**
+  String get analyticsSlowestMonitors;
+
+  /// No description provided for @alertFilterUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread'**
+  String get alertFilterUnread;
+
+  /// No description provided for @alertTypeWentDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Down'**
+  String get alertTypeWentDown;
+
+  /// No description provided for @alertTypeRecovered.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovered'**
+  String get alertTypeRecovered;
+
+  /// No description provided for @alertTypeDegraded.
+  ///
+  /// In en, this message translates to:
+  /// **'Degraded'**
+  String get alertTypeDegraded;
+
+  /// No description provided for @alertTypeSsl.
+  ///
+  /// In en, this message translates to:
+  /// **'SSL expiring'**
+  String get alertTypeSsl;
+
+  /// No description provided for @alertTypeSslInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'SSL invalid'**
+  String get alertTypeSslInvalid;
+
+  /// No description provided for @alertTypeDomain.
+  ///
+  /// In en, this message translates to:
+  /// **'Domain expiring'**
+  String get alertTypeDomain;
+
+  /// No description provided for @alertTypeKeyword.
+  ///
+  /// In en, this message translates to:
+  /// **'Keyword missing'**
+  String get alertTypeKeyword;
+
+  /// No description provided for @alertTypeStatusCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Unexpected status'**
+  String get alertTypeStatusCode;
+
+  /// No description provided for @alertTypeCheckError.
+  ///
+  /// In en, this message translates to:
+  /// **'Check error'**
+  String get alertTypeCheckError;
+
+  /// No description provided for @alertTypeMaintenanceStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Maintenance started'**
+  String get alertTypeMaintenanceStart;
+
+  /// No description provided for @alertTypeMaintenanceEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Maintenance ended'**
+  String get alertTypeMaintenanceEnd;
+
+  /// No description provided for @today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get today;
+
+  /// No description provided for @yesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get yesterday;
 }
 
 class _AppLocalizationsDelegate

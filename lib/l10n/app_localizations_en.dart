@@ -760,4 +760,120 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get dataWipedMessage =>
       'Too many failed attempts. Passcode was reset.';
+
+  @override
+  String get incidentStatusOpen => 'Open';
+
+  @override
+  String get incidentStatusAcknowledged => 'Acknowledged';
+
+  @override
+  String get incidentStatusResolved => 'Resolved';
+
+  @override
+  String get incidentTimeline => 'Timeline';
+
+  @override
+  String get incidentStarted => 'Incident started';
+
+  @override
+  String get incidentAcknowledged => 'Acknowledged';
+
+  @override
+  String get incidentResolved => 'Resolved';
+
+  @override
+  String durationSeconds(int count) {
+    return '${count}s';
+  }
+
+  @override
+  String durationMinutes(int count) {
+    return '${count}m';
+  }
+
+  @override
+  String durationHours(int count) {
+    return '${count}h';
+  }
+
+  @override
+  String incidentDurationLabel(String duration) {
+    return 'Duration: $duration';
+  }
+
+  @override
+  String get affectedRegions => 'Affected regions';
+
+  @override
+  String get viewMonitor => 'View monitor';
+
+  @override
+  String get rootCauseNote => 'Root cause note';
+
+  @override
+  String get resolve => 'Resolve';
+
+  @override
+  String get analyticsRange24h => '24 hours';
+
+  @override
+  String get analyticsRange7d => '7 days';
+
+  @override
+  String get analyticsRange30d => '30 days';
+
+  @override
+  String get analyticsAvailabilitySection => 'Monitor status';
+
+  @override
+  String get analyticsUptimeByMonitor => 'Uptime by monitor';
+
+  @override
+  String get analyticsIncidentFrequency => 'Incident frequency';
+
+  @override
+  String get analyticsSlowestMonitors => 'Slowest monitors';
+
+  @override
+  String get alertFilterUnread => 'Unread';
+
+  @override
+  String get alertTypeWentDown => 'Down';
+
+  @override
+  String get alertTypeRecovered => 'Recovered';
+
+  @override
+  String get alertTypeDegraded => 'Degraded';
+
+  @override
+  String get alertTypeSsl => 'SSL expiring';
+
+  @override
+  String get alertTypeSslInvalid => 'SSL invalid';
+
+  @override
+  String get alertTypeDomain => 'Domain expiring';
+
+  @override
+  String get alertTypeKeyword => 'Keyword missing';
+
+  @override
+  String get alertTypeStatusCode => 'Unexpected status';
+
+  @override
+  String get alertTypeCheckError => 'Check error';
+
+  @override
+  String get alertTypeMaintenanceStart => 'Maintenance started';
+
+  @override
+  String get alertTypeMaintenanceEnd => 'Maintenance ended';
+
+  @override
+  String get today => 'Today';
+
+  @override
+  String get yesterday => 'Yesterday';
 }

@@ -327,5 +327,61 @@
       "seconds": { "type": "int" }
     }
   },
-  "dataWipedMessage": "Too many failed attempts. Passcode was reset."
+  "dataWipedMessage": "Too many failed attempts. Passcode was reset.",
+  "incidentStatusOpen": "Open",
+  "incidentStatusAcknowledged": "Acknowledged",
+  "incidentStatusResolved": "Resolved",
+  "incidentTimeline": "Timeline",
+  "incidentStarted": "Incident started",
+  "incidentAcknowledged": "Acknowledged",
+  "incidentResolved": "Resolved",
+  "durationSeconds": "{count}s",
+  "@durationSeconds": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "durationMinutes": "{count}m",
+  "@durationMinutes": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "durationHours": "{count}h",
+  "@durationHours": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "incidentDurationLabel": "Duration: {duration}",
+  "@incidentDurationLabel": {
+    "placeholders": {
+      "duration": { "type": "String" }
+    }
+  },
+  "affectedRegions": "Affected regions",
+  "viewMonitor": "View monitor",
+  "rootCauseNote": "Root cause note",
+  "resolve": "Resolve",
+  "analyticsRange24h": "24 hours",
+  "analyticsRange7d": "7 days",
+  "analyticsRange30d": "30 days",
+  "analyticsAvailabilitySection": "Monitor status",
+  "analyticsUptimeByMonitor": "Uptime by monitor",
+  "analyticsIncidentFrequency": "Incident frequency",
+  "analyticsSlowestMonitors": "Slowest monitors",
+  "alertFilterUnread": "Unread",
+  "alertTypeWentDown": "Down",
+  "alertTypeRecovered": "Recovered",
+  "alertTypeDegraded": "Degraded",
+  "alertTypeSsl": "SSL expiring",
+  "alertTypeSslInvalid": "SSL invalid",
+  "alertTypeDomain": "Domain expiring",
+  "alertTypeKeyword": "Keyword missing",
+  "alertTypeStatusCode": "Unexpected status",
+  "alertTypeCheckError": "Check error",
+  "alertTypeMaintenanceStart": "Maintenance started",
+  "alertTypeMaintenanceEnd": "Maintenance ended",
+  "today": "Today",
+  "yesterday": "Yesterday"
 }

@@ -5,6 +5,8 @@ import '../../core/security/failed_attempt_service.dart';
 import '../../core/security/passcode_service.dart';
 import '../../features/alerts/data/mock_alert_repository.dart';
 import '../../features/alerts/domain/alert_repository.dart';
+import '../../features/analytics/data/mock_analytics_repository.dart';
+import '../../features/analytics/domain/analytics_repository.dart';
 import '../../features/auth/data/mock_auth_repository.dart';
 import '../../features/auth/domain/auth_repository.dart';
 import '../../features/incidents/data/mock_incident_repository.dart';
@@ -63,6 +65,13 @@ final alertRepositoryProvider = Provider<AlertRepository>((ref) {
     return MockAlertRepository(ref.watch(mockSeedProvider));
   }
   return MockAlertRepository(ref.watch(mockSeedProvider));
+});
+
+final analyticsRepositoryProvider = Provider<AnalyticsRepository>((ref) {
+  if (Env.useMockData) {
+    return MockAnalyticsRepository(ref.watch(mockSeedProvider));
+  }
+  return MockAnalyticsRepository(ref.watch(mockSeedProvider));
 });
 
 final settingsRepositoryProvider = Provider<SettingsRepository>((ref) {

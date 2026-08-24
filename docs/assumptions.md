@@ -66,3 +66,10 @@ Documented decisions for Phase 1 defaults. Update this file when assumptions cha
 31. **Auto-lock** — `AppLifecycleLock` signs out when background duration exceeds `AutoLockTiming`.
 32. **Failed attempts** — exponential lockout after 5 failures; optional passcode wipe after 10 when `wipeAfterTenFailedAttempts` is enabled.
 33. **Certificate pinning / FLAG_SECURE / app switcher blur** — preference toggles only in Phase 6; native enforcement deferred.
+
+## Phase 7 (analytics, incidents, alerts polish)
+
+34. **Incidents list** — filter chips (all/open/acknowledged/resolved), status and severity pills, pull-to-refresh, inline acknowledge on open incidents.
+35. **Incident detail** — timeline (started/acknowledged/resolved), root cause note field, acknowledge and resolve actions, link to monitor detail.
+36. **Analytics MVP** — dedicated `AnalyticsRepository` with mock data; 24h/7d/30d range selector; availability donut, uptime bar chart, incident frequency chart, slowest monitors list.
+37. **Alerts inbox** — filter chips (all/unread/down/recovered/degraded/SSL), grouped by day (today/yesterday/date), pull-to-refresh, unread badge invalidation on tap.
