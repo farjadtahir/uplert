@@ -1,10 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/di/providers.dart';
 import '../../../core/routing/routes.dart';
-import '../../../l10n/app_localizations.dart';
+import 'widgets/uplert_bottom_nav.dart';
 
-class AppShell extends StatelessWidget {
+final unreadAlertsCountProvider = FutureProvider.autoDispose<int>((ref) async {
+  final alerts = await ref.watch(alertRepositoryProvider).listAlertHistory(
+        unreadOnly: true,
+      );
+  return alerts.length;
+});
+
+class AppShell extends ConsumerWidget {
   const AppShell({required this.child, super.key});
 
   final Widget child;
@@ -18,16 +27,17 @@ class AppShell extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+  Widget build(BuildContext context, WidgetRef ref) {
     final location = GoRouterState.of(context).uri.toString();
     final index = _indexForLocation(location);
+    final unreadAsync = ref.watch(unreadAlertsCountProvider);
 
     return Scaffold(
       body: child,
-      bottomNavigationBar: NavigationBar(
+      bottomNavigationBar: UplertBottomNav(
         selectedIndex: index,
-        onDestinationSelected: (i) {
+        alertBadgeCount: unreadAsync.maybeWhen(data: (c) => c, orElse: () => 0),
+        onSelected: (i) {
           switch (i) {
             case 0:
               context.go(Routes.dashboard);
@@ -41,33 +51,6 @@ class AppShell extends StatelessWidget {
               context.go(Routes.settings);
           }
         },
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.dashboard_outlined),
-            selectedIcon: const Icon(Icons.dashboard),
-            label: l10n.navDashboard,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.warning_amber_outlined),
-            selectedIcon: const Icon(Icons.warning_amber),
-            label: l10n.navIncidents,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.insights_outlined),
-            selectedIcon: const Icon(Icons.insights),
-            label: l10n.navAnalytics,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.notifications_outlined),
-            selectedIcon: const Icon(Icons.notifications),
-            label: l10n.navAlerts,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.settings_outlined),
-            selectedIcon: const Icon(Icons.settings),
-            label: l10n.navSettings,
-          ),
-        ],
       ),
     );
   }

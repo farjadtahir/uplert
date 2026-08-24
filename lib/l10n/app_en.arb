@@ -99,10 +99,43 @@
   "themeLight": "Light",
   "themeDark": "Dark",
   "amoledBlack": "AMOLED true black",
+  "amoledBlackSubtitle": "Use pure black backgrounds in dark mode",
   "listDensity": "List density",
   "densityCompact": "Compact",
   "densityComfortable": "Comfortable",
   "comingInLaterPhase": "Available in a later phase",
+  "comingSoon": "Soon",
+  "settingsGeneral": "General",
+  "localInstance": "Local self-hosted instance",
+  "localOperator": "Operator",
+  "passcodeProtected": "Protected by device passcode",
+  "refreshInterval": "Refresh every {seconds}s",
+  "@refreshInterval": {
+    "placeholders": {
+      "seconds": { "type": "int" }
+    }
+  },
+  "versionLabel": "Version {version}",
+  "@versionLabel": {
+    "placeholders": {
+      "version": { "type": "String" }
+    }
+  },
+  "buildEnvironment": "Environment",
+  "buildEnvironmentValue": "Build · {flavor}",
+  "@buildEnvironmentValue": {
+    "placeholders": {
+      "flavor": { "type": "String" }
+    }
+  },
+  "monitorUsage": "{used} / {limit} monitors",
+  "@monitorUsage": {
+    "placeholders": {
+      "used": { "type": "int" },
+      "limit": { "type": "int" }
+    }
+  },
+  "signOutConfirm": "Sign out and return to the passcode screen?",
   "monitorsDownBanner": "{count, plural, one{1 monitor currently down} other{{count} monitors currently down}}",
   "@monitorsDownBanner": {
     "placeholders": {
@@ -110,5 +143,47 @@
     }
   },
   "clearAll": "Clear all",
-  "leastReliable": "Least reliable"
+  "leastReliable": "Least reliable",
+  "dashboardOverview": "Overview",
+  "allSystemsOperational": "All systems operational",
+  "needsAttention": "{count, plural, one{1 monitor needs attention} other{{count} monitors need attention}}",
+  "@needsAttention": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "monitorsSection": "Monitors",
+  "availability24h": "24-hour availability",
+  "lastChecked": "Last check",
+  "uptime24h": "{value}% uptime · 24h",
+  "@uptime24h": {
+    "placeholders": {
+      "value": { "type": "String" }
+    }
+  },
+  "justNow": "Just now",
+  "minutesAgo": "{count}m ago",
+  "@minutesAgo": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "hoursAgo": "{count}h ago",
+  "@hoursAgo": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "daysAgo": "{count}d ago",
+  "@daysAgo": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "monitorsDegradedBanner": "{count, plural, one{1 monitor is degraded} other{{count} monitors are degraded}}",
+  "@monitorsDegradedBanner": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  }
 }

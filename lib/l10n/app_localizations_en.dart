@@ -266,6 +266,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get amoledBlack => 'AMOLED true black';
 
   @override
+  String get amoledBlackSubtitle => 'Use pure black backgrounds in dark mode';
+
+  @override
   String get listDensity => 'List density';
 
   @override
@@ -276,6 +279,47 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get comingInLaterPhase => 'Available in a later phase';
+
+  @override
+  String get comingSoon => 'Soon';
+
+  @override
+  String get settingsGeneral => 'General';
+
+  @override
+  String get localInstance => 'Local self-hosted instance';
+
+  @override
+  String get localOperator => 'Operator';
+
+  @override
+  String get passcodeProtected => 'Protected by device passcode';
+
+  @override
+  String refreshInterval(int seconds) {
+    return 'Refresh every ${seconds}s';
+  }
+
+  @override
+  String versionLabel(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get buildEnvironment => 'Environment';
+
+  @override
+  String buildEnvironmentValue(String flavor) {
+    return 'Build · $flavor';
+  }
+
+  @override
+  String monitorUsage(int used, int limit) {
+    return '$used / $limit monitors';
+  }
+
+  @override
+  String get signOutConfirm => 'Sign out and return to the passcode screen?';
 
   @override
   String monitorsDownBanner(int count) {
@@ -293,4 +337,64 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get leastReliable => 'Least reliable';
+
+  @override
+  String get dashboardOverview => 'Overview';
+
+  @override
+  String get allSystemsOperational => 'All systems operational';
+
+  @override
+  String needsAttention(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count monitors need attention',
+      one: '1 monitor needs attention',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get monitorsSection => 'Monitors';
+
+  @override
+  String get availability24h => '24-hour availability';
+
+  @override
+  String get lastChecked => 'Last check';
+
+  @override
+  String uptime24h(String value) {
+    return '$value% uptime · 24h';
+  }
+
+  @override
+  String get justNow => 'Just now';
+
+  @override
+  String minutesAgo(int count) {
+    return '${count}m ago';
+  }
+
+  @override
+  String hoursAgo(int count) {
+    return '${count}h ago';
+  }
+
+  @override
+  String daysAgo(int count) {
+    return '${count}d ago';
+  }
+
+  @override
+  String monitorsDegradedBanner(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count monitors are degraded',
+      one: '1 monitor is degraded',
+    );
+    return '$_temp0';
+  }
 }

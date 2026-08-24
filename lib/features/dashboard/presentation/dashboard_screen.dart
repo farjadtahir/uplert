@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
 import '../../../core/di/providers.dart';
 import '../../../core/routing/routes.dart';
 import '../../../core/theme/uplert_tokens.dart';
 import '../../../core/widgets/empty_error_state.dart';
-import '../../../core/widgets/status_pill.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../monitors/domain/monitor.dart';
 import '../../monitors/domain/monitor_repository.dart';
+import 'widgets/dashboard_hero.dart';
+import 'widgets/monitor_list_card.dart';
 
 final dashboardSummaryProvider = FutureProvider.autoDispose((ref) {
   return ref.watch(monitorRepositoryProvider).getDashboardSummary();
@@ -22,70 +21,155 @@ final dashboardMonitorsProvider = FutureProvider.autoDispose((ref) {
       );
 });
 
-class DashboardScreen extends ConsumerWidget {
+class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<DashboardScreen> createState() => _DashboardScreenState();
+}
+
+class _DashboardScreenState extends ConsumerState<DashboardScreen> {
+  DashboardFilter _filter = DashboardFilter.all;
+
+  Future<void> _refresh() async {
+    ref.invalidate(dashboardSummaryProvider);
+    ref.invalidate(dashboardMonitorsProvider);
+    await ref.read(dashboardMonitorsProvider.future);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
+    final theme = Theme.of(context);
     final summaryAsync = ref.watch(dashboardSummaryProvider);
     final monitorsAsync = ref.watch(dashboardMonitorsProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.appName),
-        actions: [
-          IconButton(
-            tooltip: l10n.search,
-            onPressed: () {},
-            icon: const Icon(Icons.search),
-          ),
-        ],
-      ),
+      backgroundColor: theme.colorScheme.surface,
       body: RefreshIndicator(
-        onRefresh: () async {
-          ref.invalidate(dashboardSummaryProvider);
-          ref.invalidate(dashboardMonitorsProvider);
-          await ref.read(dashboardMonitorsProvider.future);
-        },
+        onRefresh: _refresh,
+        edgeOffset: MediaQuery.paddingOf(context).top + tokens.space8,
         child: summaryAsync.when(
           loading: () => const _DashboardSkeleton(),
           error: (_, _) => ErrorState(
             title: l10n.errorGenericTitle,
             body: l10n.errorGenericBody,
             retryLabel: l10n.retry,
-            onRetry: () {
-              ref.invalidate(dashboardSummaryProvider);
-              ref.invalidate(dashboardMonitorsProvider);
-            },
+            onRetry: _refresh,
           ),
           data: (summary) {
             return CustomScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
+              physics: const AlwaysScrollableScrollPhysics(
+                parent: BouncingScrollPhysics(),
+              ),
               slivers: [
                 SliverToBoxAdapter(
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      tokens.space4,
-                      tokens.space2,
-                      tokens.space4,
-                      tokens.space2,
+                  child: SafeArea(
+                    bottom: false,
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        tokens.space4,
+                        tokens.space2,
+                        tokens.space2,
+                        tokens.space2,
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              l10n.navDashboard,
+                              style: theme.textTheme.titleLarge?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: l10n.search,
+                            onPressed: () {},
+                            icon: const Icon(Icons.search_rounded),
+                          ),
+                        ],
+                      ),
                     ),
-                    child: _SummaryHeader(summary: summary),
                   ),
                 ),
-                if (summary.down > 0)
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(horizontal: tokens.space4),
-                      child: _DownBanner(count: summary.down),
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(
+                    tokens.space4,
+                    0,
+                    tokens.space4,
+                    tokens.space3,
+                  ),
+                  sliver: SliverToBoxAdapter(
+                    child: DashboardHeroCard(summary: summary),
+                  ),
+                ),
+                SliverPadding(
+                  padding: EdgeInsets.symmetric(horizontal: tokens.space4),
+                  sliver: SliverToBoxAdapter(
+                    child: DashboardStatGrid(summary: summary),
+                  ),
+                ),
+                if (summary.down > 0 || summary.degraded > 0)
+                  SliverPadding(
+                    padding: EdgeInsets.fromLTRB(
+                      tokens.space4,
+                      tokens.space3,
+                      tokens.space4,
+                      0,
+                    ),
+                    sliver: SliverToBoxAdapter(
+                      child: DashboardAlertBanner(
+                        downCount: summary.down,
+                        degradedCount: summary.degraded,
+                      ),
                     ),
                   ),
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(
+                    tokens.space4,
+                    tokens.space5,
+                    tokens.space4,
+                    tokens.space2,
+                  ),
+                  sliver: SliverToBoxAdapter(
+                    child: Row(
+                      children: [
+                        Text(
+                          l10n.monitorsSection,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const Spacer(),
+                        monitorsAsync.maybeWhen(
+                          data: (page) => Text(
+                            l10n.monitorsCount(page.total),
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                          orElse: () => const SizedBox.shrink(),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                SliverPadding(
+                  padding: EdgeInsets.symmetric(horizontal: tokens.space4),
+                  sliver: SliverToBoxAdapter(
+                    child: _FilterBar(
+                      selected: _filter,
+                      onChanged: (value) => setState(() => _filter = value),
+                    ),
+                  ),
+                ),
+                SliverToBoxAdapter(child: SizedBox(height: tokens.space3)),
                 monitorsAsync.when(
-                  loading: () => const SliverToBoxAdapter(
-                    child: Padding(
-                      padding: EdgeInsets.all(24),
+                  loading: () => SliverPadding(
+                    padding: EdgeInsets.all(tokens.space5),
+                    sliver: const SliverToBoxAdapter(
                       child: Center(child: CircularProgressIndicator()),
                     ),
                   ),
@@ -99,8 +183,11 @@ class DashboardScreen extends ConsumerWidget {
                     ),
                   ),
                   data: (page) {
-                    if (page.items.isEmpty) {
+                    final monitors =
+                        applyDashboardFilter(page.items, _filter);
+                    if (monitors.isEmpty) {
                       return SliverFillRemaining(
+                        hasScrollBody: false,
                         child: EmptyState(
                           title: l10n.emptyMonitorsTitle,
                           body: l10n.emptyMonitorsBody,
@@ -110,14 +197,20 @@ class DashboardScreen extends ConsumerWidget {
                       );
                     }
                     return SliverList.builder(
-                      itemCount: page.items.length,
+                      itemCount: monitors.length,
                       itemBuilder: (context, index) {
-                        final monitor = page.items[index];
-                        return _MonitorRow(monitor: monitor);
+                        final monitor = monitors[index];
+                        return MonitorListCard(
+                          monitor: monitor,
+                          onTap: () => context.push(
+                            Routes.monitorDetailPath(monitor.id),
+                          ),
+                        );
                       },
                     );
                   },
                 ),
+                SliverToBoxAdapter(child: SizedBox(height: tokens.space6)),
               ],
             );
           },
@@ -127,107 +220,42 @@ class DashboardScreen extends ConsumerWidget {
   }
 }
 
-class _SummaryHeader extends StatelessWidget {
-  const _SummaryHeader({required this.summary});
+class _FilterBar extends StatelessWidget {
+  const _FilterBar({
+    required this.selected,
+    required this.onChanged,
+  });
 
-  final DashboardSummary summary;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final tokens = context.tokens;
-    final theme = Theme.of(context);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          '${summary.availabilityPercent.toStringAsFixed(2)}%',
-          style: theme.textTheme.headlineMedium?.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        Text(
-          l10n.availability,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-        ),
-        SizedBox(height: tokens.space3),
-        Wrap(
-          spacing: tokens.space2,
-          runSpacing: tokens.space2,
-          children: [
-            _StatChip(label: l10n.totalMonitors, value: '${summary.total}'),
-            _StatChip(label: l10n.statusUp, value: '${summary.up}'),
-            _StatChip(label: l10n.statusDown, value: '${summary.down}'),
-            _StatChip(label: l10n.statusDegraded, value: '${summary.degraded}'),
-            _StatChip(label: l10n.statusPaused, value: '${summary.paused}'),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-class _StatChip extends StatelessWidget {
-  const _StatChip({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: tokens.space3,
-        vertical: tokens.space2,
-      ),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(tokens.radiusSm),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(value, style: Theme.of(context).textTheme.titleMedium),
-          Text(label, style: Theme.of(context).textTheme.labelSmall),
-        ],
-      ),
-    );
-  }
-}
-
-class _DownBanner extends StatelessWidget {
-  const _DownBanner({required this.count});
-
-  final int count;
+  final DashboardFilter selected;
+  final ValueChanged<DashboardFilter> onChanged;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final tokens = context.tokens;
-    return Container(
-      width: double.infinity,
-      margin: EdgeInsets.only(bottom: tokens.space3),
-      padding: EdgeInsets.all(tokens.space3),
-      decoration: BoxDecoration(
-        color: tokens.bannerBackground,
-        borderRadius: BorderRadius.circular(tokens.radiusMd),
-      ),
+
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
       child: Row(
         children: [
-          Icon(Icons.error, color: tokens.bannerForeground),
-          SizedBox(width: tokens.space2),
-          Expanded(
-            child: Text(
-              l10n.monitorsDownBanner(count),
-              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    color: tokens.bannerForeground,
-                    fontWeight: FontWeight.w600,
-                  ),
-            ),
+          _FilterChip(
+            label: l10n.filterAll,
+            selected: selected == DashboardFilter.all,
+            onTap: () => onChanged(DashboardFilter.all),
+          ),
+          _FilterChip(
+            label: l10n.statusDown,
+            selected: selected == DashboardFilter.down,
+            onTap: () => onChanged(DashboardFilter.down),
+          ),
+          _FilterChip(
+            label: l10n.statusDegraded,
+            selected: selected == DashboardFilter.degraded,
+            onTap: () => onChanged(DashboardFilter.degraded),
+          ),
+          _FilterChip(
+            label: l10n.statusPaused,
+            selected: selected == DashboardFilter.paused,
+            onTap: () => onChanged(DashboardFilter.paused),
           ),
         ],
       ),
@@ -235,74 +263,29 @@ class _DownBanner extends StatelessWidget {
   }
 }
 
-class _MonitorRow extends StatelessWidget {
-  const _MonitorRow({required this.monitor});
+class _FilterChip extends StatelessWidget {
+  const _FilterChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
 
-  final Monitor monitor;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
-    final host = Uri.tryParse(monitor.url)?.host ?? monitor.url;
-    final relative = monitor.lastCheckedAt == null
-        ? '—'
-        : DateFormat.Hm().format(monitor.lastCheckedAt!.toLocal());
-
-    return InkWell(
-      onTap: () => context.push(Routes.monitorDetailPath(monitor.id)),
-      child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: tokens.space4,
-          vertical: tokens.space3,
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    monitor.name,
-                    style: Theme.of(context).textTheme.titleMedium,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  SizedBox(height: tokens.space1),
-                  Text(
-                    host,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  SizedBox(height: tokens.space2),
-                  Row(
-                    children: [
-                      StatusPill(status: monitor.currentStatus),
-                      SizedBox(width: tokens.space2),
-                      Text(
-                        relative,
-                        style: Theme.of(context).textTheme.labelSmall,
-                      ),
-                      if (monitor.lastResponseTimeMs != null) ...[
-                        SizedBox(width: tokens.space2),
-                        Text(
-                          l10n.msUnit(monitor.lastResponseTimeMs!),
-                          style: Theme.of(context).textTheme.labelSmall,
-                        ),
-                      ],
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            Icon(
-              Icons.chevron_right,
-              color: Theme.of(context).colorScheme.outline,
-            ),
-          ],
+    return Padding(
+      padding: EdgeInsets.only(right: tokens.space2),
+      child: FilterChip(
+        label: Text(label),
+        selected: selected,
+        onSelected: (_) => onTap(),
+        showCheckmark: false,
+        labelStyle: TextStyle(
+          fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
         ),
       ),
     );
@@ -315,22 +298,44 @@ class _DashboardSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final shimmer = Theme.of(context).colorScheme.surfaceContainerHighest;
+
     return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: EdgeInsets.all(tokens.space4),
       children: [
         Container(
-          height: 48,
-          color: Theme.of(context).colorScheme.surfaceContainerHighest,
+          height: 140,
+          decoration: BoxDecoration(
+            color: shimmer,
+            borderRadius: BorderRadius.circular(tokens.radiusLg),
+          ),
         ),
-        SizedBox(height: tokens.space4),
+        SizedBox(height: tokens.space3),
+        Row(
+          children: List.generate(
+            4,
+            (_) => Expanded(
+              child: Container(
+                height: 84,
+                margin: EdgeInsets.only(right: tokens.space2),
+                decoration: BoxDecoration(
+                  color: shimmer,
+                  borderRadius: BorderRadius.circular(tokens.radiusMd),
+                ),
+              ),
+            ),
+          ),
+        ),
+        SizedBox(height: tokens.space5),
         ...List.generate(
-          6,
+          5,
           (_) => Padding(
             padding: EdgeInsets.only(bottom: tokens.space3),
             child: Container(
-              height: tokens.listRowHeightComfortable,
+              height: tokens.listRowHeightComfortable + tokens.space4,
               decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                color: shimmer,
                 borderRadius: BorderRadius.circular(tokens.radiusMd),
               ),
             ),

@@ -568,6 +568,12 @@ abstract class AppLocalizations {
   /// **'AMOLED true black'**
   String get amoledBlack;
 
+  /// No description provided for @amoledBlackSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Use pure black backgrounds in dark mode'**
+  String get amoledBlackSubtitle;
+
   /// No description provided for @listDensity.
   ///
   /// In en, this message translates to:
@@ -592,6 +598,72 @@ abstract class AppLocalizations {
   /// **'Available in a later phase'**
   String get comingInLaterPhase;
 
+  /// No description provided for @comingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Soon'**
+  String get comingSoon;
+
+  /// No description provided for @settingsGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get settingsGeneral;
+
+  /// No description provided for @localInstance.
+  ///
+  /// In en, this message translates to:
+  /// **'Local self-hosted instance'**
+  String get localInstance;
+
+  /// No description provided for @localOperator.
+  ///
+  /// In en, this message translates to:
+  /// **'Operator'**
+  String get localOperator;
+
+  /// No description provided for @passcodeProtected.
+  ///
+  /// In en, this message translates to:
+  /// **'Protected by device passcode'**
+  String get passcodeProtected;
+
+  /// No description provided for @refreshInterval.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh every {seconds}s'**
+  String refreshInterval(int seconds);
+
+  /// No description provided for @versionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String versionLabel(String version);
+
+  /// No description provided for @buildEnvironment.
+  ///
+  /// In en, this message translates to:
+  /// **'Environment'**
+  String get buildEnvironment;
+
+  /// No description provided for @buildEnvironmentValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Build · {flavor}'**
+  String buildEnvironmentValue(String flavor);
+
+  /// No description provided for @monitorUsage.
+  ///
+  /// In en, this message translates to:
+  /// **'{used} / {limit} monitors'**
+  String monitorUsage(int used, int limit);
+
+  /// No description provided for @signOutConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out and return to the passcode screen?'**
+  String get signOutConfirm;
+
   /// No description provided for @monitorsDownBanner.
   ///
   /// In en, this message translates to:
@@ -609,6 +681,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Least reliable'**
   String get leastReliable;
+
+  /// No description provided for @dashboardOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get dashboardOverview;
+
+  /// No description provided for @allSystemsOperational.
+  ///
+  /// In en, this message translates to:
+  /// **'All systems operational'**
+  String get allSystemsOperational;
+
+  /// No description provided for @needsAttention.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 monitor needs attention} other{{count} monitors need attention}}'**
+  String needsAttention(int count);
+
+  /// No description provided for @monitorsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Monitors'**
+  String get monitorsSection;
+
+  /// No description provided for @availability24h.
+  ///
+  /// In en, this message translates to:
+  /// **'24-hour availability'**
+  String get availability24h;
+
+  /// No description provided for @lastChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Last check'**
+  String get lastChecked;
+
+  /// No description provided for @uptime24h.
+  ///
+  /// In en, this message translates to:
+  /// **'{value}% uptime · 24h'**
+  String uptime24h(String value);
+
+  /// No description provided for @justNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Just now'**
+  String get justNow;
+
+  /// No description provided for @minutesAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}m ago'**
+  String minutesAgo(int count);
+
+  /// No description provided for @hoursAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}h ago'**
+  String hoursAgo(int count);
+
+  /// No description provided for @daysAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}d ago'**
+  String daysAgo(int count);
+
+  /// No description provided for @monitorsDegradedBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 monitor is degraded} other{{count} monitors are degraded}}'**
+  String monitorsDegradedBanner(int count);
 }
 
 class _AppLocalizationsDelegate
