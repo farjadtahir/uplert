@@ -26,6 +26,7 @@ class _UplertAppState extends ConsumerState<UplertApp> {
       final router = ref.read(appRouterProvider);
       bootstrap.attachRouter(router);
       await bootstrap.initialize();
+      await bootstrap.requestPermissionsIfNeeded();
     });
   }
 

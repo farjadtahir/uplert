@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/di/providers.dart';
+import '../../../core/notifications/notification_delivery.dart';
 import '../../../core/notifications/notification_permission_service.dart';
 import '../../../core/theme/uplert_tokens.dart';
 import '../../../l10n/app_localizations.dart';
@@ -45,7 +46,7 @@ class _NotificationsSettingsScreenState
   Future<void> _sendTestNotification() async {
     setState(() => _sendingTest = true);
     try {
-      await ref.read(mockPushTransportProvider).sendSampleDownAlert();
+      await ref.read(pushTransportProvider).sendSampleDownAlert();
       ref.invalidate(alertsProvider);
       ref.invalidate(unreadAlertsCountProvider);
       if (mounted) {
@@ -72,6 +73,7 @@ class _NotificationsSettingsScreenState
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
     final settingsAsync = ref.watch(settingsProvider);
+    final deliveryMode = ref.watch(notificationDeliveryModeProvider);
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.notifications)),
@@ -82,6 +84,25 @@ class _NotificationsSettingsScreenState
           return ListView(
             padding: EdgeInsets.all(tokens.space4),
             children: [
+              SettingsSectionCard(
+                title: l10n.notificationDelivery,
+                children: [
+                  SettingsNavTile(
+                    icon: deliveryMode == NotificationDeliveryMode.fcm
+                        ? Icons.cloud_outlined
+                        : Icons.notifications_active_outlined,
+                    title: deliveryMode == NotificationDeliveryMode.fcm
+                        ? l10n.notificationDeliveryFcm
+                        : l10n.notificationDeliveryLocal,
+                    subtitle: deliveryMode == NotificationDeliveryMode.fcm
+                        ? l10n.notificationDeliveryFcmSubtitle
+                        : l10n.notificationDeliveryLocalSubtitle,
+                    trailing: const SizedBox.shrink(),
+                    onTap: () {},
+                  ),
+                ],
+              ),
+              SizedBox(height: tokens.space5),
               SettingsSectionCard(
                 title: l10n.notificationPermissions,
                 children: [
@@ -153,7 +174,9 @@ class _NotificationsSettingsScreenState
               ),
               SizedBox(height: tokens.space3),
               Text(
-                l10n.testNotificationHint,
+                deliveryMode == NotificationDeliveryMode.fcm
+                    ? l10n.testNotificationHintFcm
+                    : l10n.testNotificationHintLocal,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),

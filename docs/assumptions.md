@@ -53,40 +53,41 @@ Documented decisions for Phase 1 defaults. Update this file when assumptions cha
 
 ## Phase 5 (notifications)
 
-24. **Local presentation only in Phase 5** — `flutter_local_notifications` presents alerts; FCM/Firebase init is deferred until `google-services.json` / `GoogleService-Info.plist` are added.
-25. **Mock push transport** — Settings → Notifications → “Send test notification” simulates a data-only FCM payload via `MockPushTransport`.
-26. **Android channels** — IDs follow `uplert_{priority}_{soundId}_v1`; custom sound files still stubbed (`assets/sounds/.gitkeep`).
-27. **Quiet hours + master mute** — suppress OS banners but alerts are always recorded in the inbox history.
-28. **Deep links** — `uplert://monitors/{id}` and `uplert://incidents/{id}` registered on Android/iOS; notification tap and alerts inbox navigate via go_router.
+24. **Local notifications by default** — `flutter_local_notifications` presents all alerts on-device. FCM is opt-in via `--dart-define=FCM_CONFIGURED=true` when `google-services.json` / `GoogleService-Info.plist` / `firebase_options.dart` are wired. Until then, `LocalPushTransport` simulates inbound payloads.
+25. **Push transport abstraction** — `PushTransport` selects `LocalPushTransport` or `FcmPushTransport` via `createPushTransport()`. OS banners always flow through `NotificationCoordinator` → `LocalNotificationService`.
+26. **Test notification** — Settings → Notifications → “Send test notification” delivers via the active transport (local sample payload by default).
+27. **Android channels** — IDs follow `uplert_{priority}_{soundId}_v1`; custom sound files still stubbed (`assets/sounds/.gitkeep`).
+28. **Quiet hours + master mute** — suppress OS banners but alerts are always recorded in the inbox history.
+29. **Deep links** — `uplert://monitors/{id}` and `uplert://incidents/{id}` registered on Android/iOS; notification tap and alerts inbox navigate via go_router.
 
 ## Phase 6 (security settings)
 
-29. **Security settings screen** — change passcode, biometric toggle, auto-lock timing, privacy toggles (stored locally; platform hardening hooks deferred).
-30. **Biometric unlock** — `local_auth` on unlock screen when enabled in settings; passcode fallback always available.
-31. **Auto-lock** — `AppLifecycleLock` signs out when background duration exceeds `AutoLockTiming`.
-32. **Failed attempts** — exponential lockout after 5 failures; optional passcode wipe after 10 when `wipeAfterTenFailedAttempts` is enabled.
-33. **Certificate pinning / FLAG_SECURE / app switcher blur** — preference toggles only in Phase 6; native enforcement deferred.
+30. **Security settings screen** — change passcode, biometric toggle, auto-lock timing, privacy toggles (stored locally; platform hardening hooks deferred).
+31. **Biometric unlock** — `local_auth` on unlock screen when enabled in settings; passcode fallback always available.
+32. **Auto-lock** — `AppLifecycleLock` signs out when background duration exceeds `AutoLockTiming`.
+33. **Failed attempts** — exponential lockout after 5 failures; optional passcode wipe after 10 when `wipeAfterTenFailedAttempts` is enabled.
+34. **Certificate pinning / FLAG_SECURE / app switcher blur** — preference toggles only in Phase 6; native enforcement deferred.
 
 ## Phase 7 (analytics, incidents, alerts polish)
 
-34. **Incidents list** — filter chips (all/open/acknowledged/resolved), status and severity pills, pull-to-refresh, inline acknowledge on open incidents.
-35. **Incident detail** — timeline (started/acknowledged/resolved), root cause note field, acknowledge and resolve actions, link to monitor detail.
-36. **Analytics MVP** — dedicated `AnalyticsRepository` with mock data; 24h/7d/30d range selector; availability donut, uptime bar chart, incident frequency chart, slowest monitors list.
-37. **Alerts inbox** — filter chips (all/unread/down/recovered/degraded/SSL), grouped by day (today/yesterday/date), pull-to-refresh, unread badge invalidation on tap.
+35. **Incidents list** — filter chips (all/open/acknowledged/resolved), status and severity pills, pull-to-refresh, inline acknowledge on open incidents.
+36. **Incident detail** — timeline (started/acknowledged/resolved), root cause note field, acknowledge and resolve actions, link to monitor detail.
+37. **Analytics MVP** — dedicated `AnalyticsRepository` with mock data; 24h/7d/30d range selector; availability donut, uptime bar chart, incident frequency chart, slowest monitors list.
+38. **Alerts inbox** — filter chips (all/unread/down/recovered/degraded/SSL), grouped by day (today/yesterday/date), pull-to-refresh, unread badge invalidation on tap.
 
 ## Phase 8 (polish, accessibility, golden tests, performance)
 
-38. **500-monitor mock seed** — default via `MOCK_MONITOR_COUNT` dart-define (500). Large seeds use 24 check samples per monitor instead of 96 to keep startup fast.
-39. **Dashboard incremental updates** — `watchMonitorStatuses` stream patches visible rows; swipe actions update a single card instead of reloading the full list.
-40. **Offline banner** — `connectivity_plus` stream shows cached-data banner on dashboard when offline; no crash on airplane mode.
-41. **Accessibility** — chart text summaries via `ChartSemantics`, passcode keypad labels, incident pill semantics, reduce-motion aware nav animations.
-42. **Golden tests** — light/dark/AMOLED snapshots for empty state and status pill in `test/golden/`.
-43. **Performance tests** — pagination and search benchmarks for 500-monitor seed.
+39. **500-monitor mock seed** — default via `MOCK_MONITOR_COUNT` dart-define (500). Large seeds use 24 check samples per monitor instead of 96 to keep startup fast.
+40. **Dashboard incremental updates** — `watchMonitorStatuses` stream patches visible rows; swipe actions update a single card instead of reloading the full list.
+41. **Offline banner** — `connectivity_plus` stream shows cached-data banner on dashboard when offline; no crash on airplane mode.
+42. **Accessibility** — chart text summaries via `ChartSemantics`, passcode keypad labels, incident pill semantics, reduce-motion aware nav animations.
+43. **Golden tests** — light/dark/AMOLED snapshots for empty state and status pill in `test/golden/`.
+44. **Performance tests** — pagination and search benchmarks for 500-monitor seed.
 
 ## Phase 9 (release preparation)
 
-44. **App icon & splash** — professional uptime/pulse logo mark in `assets/branding/`; brand green `#0D4A3F`; generated via `flutter_launcher_icons` and `flutter_native_splash`. Reusable `BrandLogo` widget for splash and settings.
-45. **Android build flavors** — `dev`, `staging`, `production` product flavors with distinct app names and application ID suffixes. See `docs/release/build-flavors.md`.
-46. **iOS flavors** — documented bundle IDs and scheme setup; CLI uses `--dart-define=APP_FLAVOR` until Xcode schemes are duplicated.
-47. **Store metadata** — draft App Store and Play Store listings in `docs/store/`.
-48. **`AppInfo`** — centralizes version, build number, and flavor-specific display name for settings and `MaterialApp` title.
+45. **App icon & splash** — professional uptime/pulse logo mark in `assets/branding/`; brand green `#0D4A3F`; generated via `flutter_launcher_icons` and `flutter_native_splash`. Reusable `BrandLogo` widget for splash and settings.
+46. **Android build flavors** — `dev`, `staging`, `production` product flavors with distinct app names and application ID suffixes. See `docs/release/build-flavors.md`.
+47. **iOS flavors** — documented bundle IDs and scheme setup; CLI uses `--dart-define=APP_FLAVOR` until Xcode schemes are duplicated.
+48. **Store metadata** — draft App Store and Play Store listings in `docs/store/`.
+49. **`AppInfo`** — centralizes version, build number, and flavor-specific display name for settings and `MaterialApp` title.

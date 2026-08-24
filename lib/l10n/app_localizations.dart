@@ -1222,6 +1222,48 @@ abstract class AppLocalizations {
   /// **'Simulates an inbound push and records it in the alerts inbox.'**
   String get testNotificationHint;
 
+  /// No description provided for @testNotificationHintLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivers a local notification on this device and records it in the alerts inbox. FCM is not configured.'**
+  String get testNotificationHintLocal;
+
+  /// No description provided for @testNotificationHintFcm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivers a local preview of an inbound FCM alert and records it in the alerts inbox.'**
+  String get testNotificationHintFcm;
+
+  /// No description provided for @notificationDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery'**
+  String get notificationDelivery;
+
+  /// No description provided for @notificationDeliveryLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Local notifications'**
+  String get notificationDeliveryLocal;
+
+  /// No description provided for @notificationDeliveryLocalSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts are shown on-device. Enable FCM when Firebase is configured.'**
+  String get notificationDeliveryLocalSubtitle;
+
+  /// No description provided for @notificationDeliveryFcm.
+  ///
+  /// In en, this message translates to:
+  /// **'Push (FCM)'**
+  String get notificationDeliveryFcm;
+
+  /// No description provided for @notificationDeliveryFcmSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remote push via Firebase with local presentation.'**
+  String get notificationDeliveryFcmSubtitle;
+
   /// No description provided for @securitySettingsSubtitle.
   ///
   /// In en, this message translates to:
@@ -1306,35 +1348,77 @@ abstract class AppLocalizations {
   /// **'Auto-lock'**
   String get autoLock;
 
+  /// No description provided for @autoLockSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Require passcode when returning to the app after it has been in the background.'**
+  String get autoLockSubtitle;
+
+  /// No description provided for @autoLockSelectedSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Currently: {timing}'**
+  String autoLockSelectedSummary(String timing);
+
   /// No description provided for @autoLockImmediately.
   ///
   /// In en, this message translates to:
-  /// **'Now'**
+  /// **'Immediate'**
   String get autoLockImmediately;
+
+  /// No description provided for @autoLockImmediatelySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock as soon as you leave the app'**
+  String get autoLockImmediatelySubtitle;
 
   /// No description provided for @autoLockOneMinute.
   ///
   /// In en, this message translates to:
-  /// **'1 min'**
+  /// **'1 minute'**
   String get autoLockOneMinute;
+
+  /// No description provided for @autoLockOneMinuteSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock after 1 minute in the background'**
+  String get autoLockOneMinuteSubtitle;
 
   /// No description provided for @autoLockFiveMinutes.
   ///
   /// In en, this message translates to:
-  /// **'5 min'**
+  /// **'5 minutes'**
   String get autoLockFiveMinutes;
+
+  /// No description provided for @autoLockFiveMinutesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock after 5 minutes in the background'**
+  String get autoLockFiveMinutesSubtitle;
 
   /// No description provided for @autoLockFifteenMinutes.
   ///
   /// In en, this message translates to:
-  /// **'15 min'**
+  /// **'15 minutes'**
   String get autoLockFifteenMinutes;
+
+  /// No description provided for @autoLockFifteenMinutesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock after 15 minutes in the background'**
+  String get autoLockFifteenMinutesSubtitle;
 
   /// No description provided for @autoLockNever.
   ///
   /// In en, this message translates to:
   /// **'Never'**
   String get autoLockNever;
+
+  /// No description provided for @autoLockNeverSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay signed in until you sign out manually'**
+  String get autoLockNeverSubtitle;
 
   /// No description provided for @privacySection.
   ///

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'local_notification_service.dart';
 import 'notification_coordinator.dart';
 import 'notification_permission_service.dart';
+import 'push_transport.dart';
 
 /// Initializes local notifications and wires tap → navigation.
 class NotificationBootstrap {
@@ -11,13 +12,16 @@ class NotificationBootstrap {
     required LocalNotificationService localNotifications,
     required NotificationCoordinator coordinator,
     required NotificationPermissionService permissionService,
+    required PushTransport pushTransport,
   })  : _local = localNotifications,
         _coordinator = coordinator,
-        _permissions = permissionService;
+        _permissions = permissionService,
+        _pushTransport = pushTransport;
 
   final LocalNotificationService _local;
   final NotificationCoordinator _coordinator;
   final NotificationPermissionService _permissions;
+  final PushTransport _pushTransport;
   GoRouter? _router;
 
   void attachRouter(GoRouter router) {
@@ -35,6 +39,8 @@ class NotificationBootstrap {
         }
       },
     );
+
+    await _pushTransport.initialize();
   }
 
   Future<void> requestPermissionsIfNeeded() async {

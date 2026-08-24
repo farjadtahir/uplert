@@ -44,6 +44,14 @@ Android flavors are fully wired in Gradle. On iOS, **`--flavor` is not used** â€
 
 Optional: duplicate the Runner scheme in Xcode for `dev`, `staging`, and `production` with matching `Debug-{flavor}` build configurations if you need distinct bundle IDs on iOS.
 
+## Notifications
+
+Local notifications are used by default. To enable FCM after adding Firebase config files:
+
+```bash
+flutter run --dart-define=FCM_CONFIGURED=true ...
+```
+
 ## Regenerate branding assets
 
 After updating files in `assets/branding/`:

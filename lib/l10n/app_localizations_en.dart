@@ -653,6 +653,31 @@ class AppLocalizationsEn extends AppLocalizations {
       'Simulates an inbound push and records it in the alerts inbox.';
 
   @override
+  String get testNotificationHintLocal =>
+      'Delivers a local notification on this device and records it in the alerts inbox. FCM is not configured.';
+
+  @override
+  String get testNotificationHintFcm =>
+      'Delivers a local preview of an inbound FCM alert and records it in the alerts inbox.';
+
+  @override
+  String get notificationDelivery => 'Delivery';
+
+  @override
+  String get notificationDeliveryLocal => 'Local notifications';
+
+  @override
+  String get notificationDeliveryLocalSubtitle =>
+      'Alerts are shown on-device. Enable FCM when Firebase is configured.';
+
+  @override
+  String get notificationDeliveryFcm => 'Push (FCM)';
+
+  @override
+  String get notificationDeliveryFcmSubtitle =>
+      'Remote push via Firebase with local presentation.';
+
+  @override
   String get securitySettingsSubtitle =>
       'Passcode, biometrics, auto-lock, and sessions';
 
@@ -699,19 +724,47 @@ class AppLocalizationsEn extends AppLocalizations {
   String get autoLock => 'Auto-lock';
 
   @override
-  String get autoLockImmediately => 'Now';
+  String get autoLockSubtitle =>
+      'Require passcode when returning to the app after it has been in the background.';
 
   @override
-  String get autoLockOneMinute => '1 min';
+  String autoLockSelectedSummary(String timing) {
+    return 'Currently: $timing';
+  }
 
   @override
-  String get autoLockFiveMinutes => '5 min';
+  String get autoLockImmediately => 'Immediate';
 
   @override
-  String get autoLockFifteenMinutes => '15 min';
+  String get autoLockImmediatelySubtitle => 'Lock as soon as you leave the app';
+
+  @override
+  String get autoLockOneMinute => '1 minute';
+
+  @override
+  String get autoLockOneMinuteSubtitle =>
+      'Lock after 1 minute in the background';
+
+  @override
+  String get autoLockFiveMinutes => '5 minutes';
+
+  @override
+  String get autoLockFiveMinutesSubtitle =>
+      'Lock after 5 minutes in the background';
+
+  @override
+  String get autoLockFifteenMinutes => '15 minutes';
+
+  @override
+  String get autoLockFifteenMinutesSubtitle =>
+      'Lock after 15 minutes in the background';
 
   @override
   String get autoLockNever => 'Never';
+
+  @override
+  String get autoLockNeverSubtitle =>
+      'Stay signed in until you sign out manually';
 
   @override
   String get privacySection => 'Privacy';

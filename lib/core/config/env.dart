@@ -26,6 +26,12 @@ abstract final class Env {
     defaultValue: false,
   );
 
+  /// Set `true` when Firebase config files and native wiring are present.
+  static const bool fcmConfigured = bool.fromEnvironment(
+    'FCM_CONFIGURED',
+    defaultValue: false,
+  );
+
   /// Mock repository seed size. Use 500 for performance profiling.
   static const int mockMonitorCount = int.fromEnvironment(
     'MOCK_MONITOR_COUNT',

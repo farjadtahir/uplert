@@ -18,7 +18,10 @@ import '../../features/settings/data/mock_settings_repository.dart';
 import '../../features/settings/domain/settings_repository.dart';
 import '../config/env.dart';
 import '../notifications/local_notification_service.dart';
-import '../notifications/mock_push_transport.dart';
+import '../notifications/local_push_transport.dart';
+import '../notifications/notification_delivery.dart';
+import '../notifications/push_transport.dart';
+import '../notifications/push_transport_factory.dart';
 import '../notifications/notification_bootstrap.dart';
 import '../notifications/notification_coordinator.dart';
 import '../notifications/notification_permission_service.dart';
@@ -98,17 +101,33 @@ final notificationCoordinatorProvider = Provider<NotificationCoordinator>((ref) 
   );
 });
 
-final mockPushTransportProvider = Provider<MockPushTransport>((ref) {
-  return MockPushTransport(
+final pushTransportProvider = Provider<PushTransport>((ref) {
+  return createPushTransport(
     coordinator: ref.watch(notificationCoordinatorProvider),
     seed: ref.watch(mockSeedProvider),
   );
 });
+
+/// Backward-compatible alias.
+final mockPushTransportProvider = Provider<LocalPushTransport>((ref) {
+  final transport = ref.watch(pushTransportProvider);
+  return transport is LocalPushTransport
+      ? transport
+      : LocalPushTransport(
+          coordinator: ref.watch(notificationCoordinatorProvider),
+          seed: ref.watch(mockSeedProvider),
+        );
+});
+
+final notificationDeliveryModeProvider = Provider<NotificationDeliveryMode>(
+  (ref) => NotificationDelivery.mode,
+);
 
 final notificationBootstrapProvider = Provider<NotificationBootstrap>((ref) {
   return NotificationBootstrap(
     localNotifications: ref.watch(localNotificationServiceProvider),
     coordinator: ref.watch(notificationCoordinatorProvider),
     permissionService: ref.watch(notificationPermissionServiceProvider),
+    pushTransport: ref.watch(pushTransportProvider),
   );
 });

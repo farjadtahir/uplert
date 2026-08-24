@@ -7,7 +7,6 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/di/providers.dart';
-import '../../../core/domain/enums.dart';
 import '../../../core/routing/routes.dart';
 import '../../../core/theme/uplert_tokens.dart';
 import '../../../l10n/app_localizations.dart';
@@ -15,6 +14,7 @@ import '../../auth/presentation/auth_controller.dart';
 import '../domain/device_token.dart';
 import '../domain/user_settings.dart';
 import 'settings_screen.dart';
+import 'widgets/auto_lock_picker.dart';
 import 'widgets/settings_widgets.dart';
 
 final sessionsProvider = FutureProvider.autoDispose<List<DeviceToken>>((ref) {
@@ -47,15 +47,6 @@ class _SecuritySettingsScreenState extends ConsumerState<SecuritySettingsScreen>
     await ref.read(settingsRepositoryProvider).updateSettings(settings);
     ref.invalidate(settingsProvider);
   }
-
-  String _autoLockLabel(AppLocalizations l10n, AutoLockTiming timing) =>
-      switch (timing) {
-        AutoLockTiming.immediately => l10n.autoLockImmediately,
-        AutoLockTiming.oneMinute => l10n.autoLockOneMinute,
-        AutoLockTiming.fiveMinutes => l10n.autoLockFiveMinutes,
-        AutoLockTiming.fifteenMinutes => l10n.autoLockFifteenMinutes,
-        AutoLockTiming.never => l10n.autoLockNever,
-      };
 
   Future<void> _confirmSignOut() async {
     final l10n = AppLocalizations.of(context);
@@ -160,26 +151,11 @@ class _SecuritySettingsScreenState extends ConsumerState<SecuritySettingsScreen>
               ),
               SizedBox(height: tokens.space5),
               SettingsSectionCard(
-                title: l10n.autoLock,
                 children: [
-                  Padding(
-                    padding: EdgeInsets.all(tokens.space4),
-                    child: SegmentedButton<AutoLockTiming>(
-                      segments: AutoLockTiming.values
-                          .map(
-                            (t) => ButtonSegment(
-                              value: t,
-                              label: Text(
-                                _autoLockLabel(l10n, t),
-                                style: const TextStyle(fontSize: 11),
-                              ),
-                            ),
-                          )
-                          .toList(),
-                      selected: {settings.autoLockTiming},
-                      onSelectionChanged: (value) => _updateSettings(
-                        settings.copyWith(autoLockTiming: value.first),
-                      ),
+                  AutoLockPicker(
+                    selected: settings.autoLockTiming,
+                    onChanged: (timing) => _updateSettings(
+                      settings.copyWith(autoLockTiming: timing),
                     ),
                   ),
                 ],
