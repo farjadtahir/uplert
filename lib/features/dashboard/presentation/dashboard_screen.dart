@@ -322,6 +322,15 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                             );
                           }
                         },
+                        onDelete: () => _confirmDeleteMonitor(
+                          context,
+                          l10n,
+                          monitor.name,
+                          () async {
+                            await listController.deleteMonitor(monitor.id);
+                            ref.invalidate(dashboardSummaryProvider);
+                          },
+                        ),
                       );
                     },
                   ),
@@ -335,6 +344,42 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         ],
       ),
     );
+  }
+
+  Future<void> _confirmDeleteMonitor(
+    BuildContext context,
+    AppLocalizations l10n,
+    String monitorName,
+    Future<void> Function() onConfirm,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.deleteMonitorTitle),
+        content: Text(l10n.deleteMonitorConfirm(monitorName)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+              foregroundColor: Theme.of(context).colorScheme.onError,
+            ),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.delete),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+    await onConfirm();
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.monitorDeleted)),
+      );
+    }
   }
 
   PopupMenuItem<MonitorSort> _sortItem(

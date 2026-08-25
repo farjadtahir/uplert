@@ -148,6 +148,18 @@
     }
   },
   "clearAll": "Clear all",
+  "clearAllData": "Clear all",
+  "clearAllDataSubtitle": "Remove all sites and reset preferences",
+  "clearAllDataConfirm": "This removes every monitor, alert, and incident, resets appearance preferences, and restores the display name to Administrator. Your passcode is kept.",
+  "clearAllDataDone": "App data cleared",
+  "deleteMonitorTitle": "Delete site?",
+  "deleteMonitorConfirm": "Remove “{name}” and its history? This cannot be undone.",
+  "@deleteMonitorConfirm": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "monitorDeleted": "Site deleted",
   "leastReliable": "Least reliable",
   "dashboardOverview": "Overview",
   "allSystemsOperational": "All systems operational",

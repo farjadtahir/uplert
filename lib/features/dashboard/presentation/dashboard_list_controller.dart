@@ -184,4 +184,13 @@ class DashboardListController extends AutoDisposeNotifier<DashboardListState> {
         .read(monitorRepositoryProvider)
         .muteMonitor(id, duration: const Duration(hours: 1));
   }
+
+  Future<void> deleteMonitor(String id) async {
+    await ref.read(monitorRepositoryProvider).deleteMonitor(id);
+    final monitors = state.monitors.where((m) => m.id != id).toList();
+    state = state.copyWith(
+      monitors: monitors,
+      total: (state.total - 1).clamp(0, 1 << 30),
+    );
+  }
 }

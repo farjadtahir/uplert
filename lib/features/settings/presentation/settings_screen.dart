@@ -13,6 +13,9 @@ import '../../../core/theme/uplert_tokens.dart';
 import '../../../core/widgets/brand_logo.dart';
 import '../../../core/widgets/empty_error_state.dart';
 import '../../auth/presentation/auth_controller.dart';
+import '../../dashboard/presentation/dashboard_list_controller.dart';
+import '../../dashboard/presentation/dashboard_screen.dart';
+import '../../monitors/data/mock_monitor_repository.dart';
 import '../domain/user_settings.dart';
 import 'auth_sign_out.dart';
 import 'widgets/settings_profile_card.dart';
@@ -218,6 +221,13 @@ class SettingsScreen extends ConsumerWidget {
                       onTap: () {},
                     ),
                     SettingsNavTile(
+                      icon: Icons.delete_forever_outlined,
+                      title: l10n.clearAllData,
+                      subtitle: l10n.clearAllDataSubtitle,
+                      iconColor: theme.colorScheme.error,
+                      onTap: () => _confirmClearAll(context, ref, l10n),
+                    ),
+                    SettingsNavTile(
                       icon: Icons.hub_outlined,
                       title: l10n.integrations,
                       subtitle: l10n.comingInLaterPhase,
@@ -303,6 +313,53 @@ class SettingsScreen extends ConsumerWidget {
     );
     if (confirmed == true) {
       await signOut(ref);
+    }
+  }
+
+  Future<void> _confirmClearAll(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.clearAllData),
+        content: Text(l10n.clearAllDataConfirm),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+              foregroundColor: Theme.of(context).colorScheme.onError,
+            ),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.clearAll),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+
+    await ref.read(settingsRepositoryProvider).resetAll();
+    final monitors = ref.read(monitorRepositoryProvider);
+    if (monitors is MockMonitorRepository) {
+      monitors.notifySeedChanged();
+    }
+    await ref.read(authControllerProvider).resetDisplayName();
+    await ref.read(themeControllerProvider.notifier).resetToDefaults();
+
+    ref.invalidate(settingsProvider);
+    ref.invalidate(dashboardListControllerProvider);
+    ref.invalidate(dashboardSummaryProvider);
+
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.clearAllDataDone)),
+      );
     }
   }
 }

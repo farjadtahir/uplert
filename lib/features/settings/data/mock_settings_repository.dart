@@ -49,4 +49,10 @@ class MockSettingsRepository implements SettingsRepository {
 
   @override
   Future<void> clearCache() async {}
+
+  @override
+  Future<void> resetAll() async {
+    _seed.clearAllData();
+    _settings = _seed.settings;
+  }
 }

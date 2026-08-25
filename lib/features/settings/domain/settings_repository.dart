@@ -17,4 +17,7 @@ abstract class SettingsRepository {
   Future<int> cacheSizeBytes();
 
   Future<void> clearCache();
+
+  /// Resets monitors, alerts, incidents, and preferences to a fresh install.
+  Future<void> resetAll();
 }

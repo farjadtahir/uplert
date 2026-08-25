@@ -72,6 +72,15 @@ class ThemeController extends StateNotifier<ThemeViewState> {
     state = state.copyWith(amoledBlack: enabled);
   }
 
+  Future<void> resetToDefaults() async {
+    await _prefs.remove(_kThemeKey);
+    await _prefs.remove(_kAmoledKey);
+    state = const ThemeViewState(
+      preference: ThemePreference.system,
+      amoledBlack: false,
+    );
+  }
+
   void applyFromSettings(UserSettings settings) {
     state = ThemeViewState(
       preference: settings.themePreference,

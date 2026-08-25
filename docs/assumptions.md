@@ -91,3 +91,5 @@ Documented decisions for Phase 1 defaults. Update this file when assumptions cha
 47. **iOS flavors** — documented bundle IDs and scheme setup; CLI uses `--dart-define=APP_FLAVOR` until Xcode schemes are duplicated.
 48. **Store metadata** — draft App Store and Play Store listings in `docs/store/`.
 49. **`AppInfo`** — centralizes version, build number, and flavor-specific display name for settings and `MaterialApp` title.
+50. **Delete monitor** — swipe left-to-right Delete on dashboard cards, plus delete in monitor detail; removes related checks/alerts/incidents.
+51. **Clear all** — Settings → Clear all resets monitors, alerts, incidents, appearance, and display name to Administrator; passcode is retained.

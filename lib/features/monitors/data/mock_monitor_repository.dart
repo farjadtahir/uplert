@@ -127,6 +127,30 @@ class MockMonitorRepository implements MonitorRepository {
   @override
   Future<void> deleteMonitor(String id) async {
     _seed.monitors.removeWhere((m) => m.id == id);
+    _seed.checksByMonitor.remove(id);
+    _seed.sslByMonitor.remove(id);
+    _seed.incidents.removeWhere((i) => i.monitorId == id);
+    _seed.alerts.removeWhere((a) => a.monitorId == id);
+    _seed.groups = [
+      for (final group in _seed.groups)
+        group.copyWith(
+          monitorIds: group.monitorIds.where((mid) => mid != id).toList(),
+        ),
+    ];
+    _mutedUntil.remove(id);
+    _emit();
+  }
+
+  /// Removes every monitor and related mock history.
+  Future<void> clearAllMonitors() async {
+    _mutedUntil.clear();
+    _seed.clearAllData();
+    _emit();
+  }
+
+  /// Re-emits after another layer (e.g. settings reset) mutated the seed.
+  void notifySeedChanged() {
+    _mutedUntil.clear();
     _emit();
   }
 

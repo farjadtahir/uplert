@@ -351,6 +351,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clearAll => 'Clear all';
 
   @override
+  String get clearAllData => 'Clear all';
+
+  @override
+  String get clearAllDataSubtitle => 'Remove all sites and reset preferences';
+
+  @override
+  String get clearAllDataConfirm =>
+      'This removes every monitor, alert, and incident, resets appearance preferences, and restores the display name to Administrator. Your passcode is kept.';
+
+  @override
+  String get clearAllDataDone => 'App data cleared';
+
+  @override
+  String get deleteMonitorTitle => 'Delete site?';
+
+  @override
+  String deleteMonitorConfirm(String name) {
+    return 'Remove “$name” and its history? This cannot be undone.';
+  }
+
+  @override
+  String get monitorDeleted => 'Site deleted';
+
+  @override
   String get leastReliable => 'Least reliable';
 
   @override

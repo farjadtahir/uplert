@@ -9,6 +9,7 @@ import '../../../core/theme/uplert_tokens.dart';
 import '../../../core/widgets/empty_error_state.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../dashboard/presentation/dashboard_list_controller.dart';
 import '../../incidents/domain/incident_repository.dart';
 import '../domain/check_result.dart';
 import '../domain/monitor.dart';
@@ -95,6 +96,20 @@ class MonitorDetailScreen extends ConsumerWidget {
                     icon: const Icon(Icons.edit_outlined),
                     onPressed: () =>
                         context.push(Routes.editMonitorPath(monitorId)),
+                  ),
+                  IconButton(
+                    tooltip: l10n.delete,
+                    icon: Icon(
+                      Icons.delete_outline,
+                      color: theme.colorScheme.error,
+                    ),
+                    onPressed: () => _confirmDelete(
+                      context,
+                      ref,
+                      l10n,
+                      monitor.name,
+                      monitorId,
+                    ),
                   ),
                 ],
               ),
@@ -242,5 +257,45 @@ class MonitorDetailScreen extends ConsumerWidget {
         },
       ),
     );
+  }
+
+  Future<void> _confirmDelete(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n,
+    String monitorName,
+    String monitorId,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.deleteMonitorTitle),
+        content: Text(l10n.deleteMonitorConfirm(monitorName)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+              foregroundColor: Theme.of(context).colorScheme.onError,
+            ),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.delete),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+
+    await ref.read(monitorRepositoryProvider).deleteMonitor(monitorId);
+    ref.invalidate(dashboardListControllerProvider);
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.monitorDeleted)),
+      );
+      context.pop();
+    }
   }
 }

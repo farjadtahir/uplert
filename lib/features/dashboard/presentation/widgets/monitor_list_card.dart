@@ -62,6 +62,7 @@ class MonitorListCard extends StatelessWidget {
     this.onPause,
     this.onCheckNow,
     this.onMute,
+    this.onDelete,
     this.compact = false,
     super.key,
   });
@@ -71,6 +72,7 @@ class MonitorListCard extends StatelessWidget {
   final VoidCallback? onPause;
   final VoidCallback? onCheckNow;
   final VoidCallback? onMute;
+  final VoidCallback? onDelete;
   final bool compact;
 
   @override
@@ -87,6 +89,21 @@ class MonitorListCard extends StatelessWidget {
       ),
       child: Slidable(
         key: ValueKey(monitor.id),
+        startActionPane: onDelete == null
+            ? null
+            : ActionPane(
+                motion: const DrawerMotion(),
+                extentRatio: 0.28,
+                children: [
+                  SlidableAction(
+                    onPressed: (_) => onDelete?.call(),
+                    backgroundColor: Theme.of(context).colorScheme.error,
+                    foregroundColor: Theme.of(context).colorScheme.onError,
+                    icon: Icons.delete_outline_rounded,
+                    label: l10n.delete,
+                  ),
+                ],
+              ),
         endActionPane: ActionPane(
           motion: const DrawerMotion(),
           extentRatio: 0.55,

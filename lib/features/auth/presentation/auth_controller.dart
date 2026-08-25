@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/di/providers.dart';
+import '../data/mock_auth_repository.dart';
 import '../domain/auth_session.dart';
 
 final authControllerProvider =
@@ -181,6 +182,10 @@ class AuthController extends ChangeNotifier {
       notifyListeners();
       return false;
     }
+  }
+
+  Future<void> resetDisplayName() async {
+    await updateDisplayName(MockAuthRepository.defaultDisplayName);
   }
 
   Future<void> disablePasscode(String current) async {

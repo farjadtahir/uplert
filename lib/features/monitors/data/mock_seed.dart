@@ -367,6 +367,45 @@ class MockSeed {
       generatedAt: now,
     );
   }
+
+  /// Clears monitors and related history while keeping auth/security defaults.
+  void clearAllData({String displayName = 'Administrator'}) {
+    monitors.clear();
+    checksByMonitor.clear();
+    sslByMonitor.clear();
+    incidents.clear();
+    alerts.clear();
+    groups = [
+      for (final group in groups) group.copyWith(monitorIds: const <String>[]),
+    ];
+
+    final keepPasscode = settings.passcodeEnabled;
+    final keepLength = settings.passcodeLength;
+    final keepBio = settings.biometricUnlockEnabled;
+    final keepAutoLock = settings.autoLockTiming;
+    final keepWipe = settings.wipeAfterTenFailedAttempts;
+    final keepObscure = settings.obscureAppSwitcher;
+    final keepScreenshots = settings.blockScreenshotsAndroid;
+    final keepPinning = settings.certificatePinningEnabled;
+
+    settings = UserSettings(
+      passcodeEnabled: keepPasscode,
+      passcodeLength: keepLength,
+      biometricUnlockEnabled: keepBio,
+      autoLockTiming: keepAutoLock,
+      wipeAfterTenFailedAttempts: keepWipe,
+      obscureAppSwitcher: keepObscure,
+      blockScreenshotsAndroid: keepScreenshots,
+      certificatePinningEnabled: keepPinning,
+    );
+
+    session = session.copyWith(
+      user: session.user.copyWith(
+        name: displayName,
+        monitorUsage: 0,
+      ),
+    );
+  }
 }
 
 class DashboardSnapshot {

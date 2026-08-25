@@ -706,6 +706,48 @@ abstract class AppLocalizations {
   /// **'Clear all'**
   String get clearAll;
 
+  /// No description provided for @clearAllData.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all'**
+  String get clearAllData;
+
+  /// No description provided for @clearAllDataSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove all sites and reset preferences'**
+  String get clearAllDataSubtitle;
+
+  /// No description provided for @clearAllDataConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes every monitor, alert, and incident, resets appearance preferences, and restores the display name to Administrator. Your passcode is kept.'**
+  String get clearAllDataConfirm;
+
+  /// No description provided for @clearAllDataDone.
+  ///
+  /// In en, this message translates to:
+  /// **'App data cleared'**
+  String get clearAllDataDone;
+
+  /// No description provided for @deleteMonitorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete site?'**
+  String get deleteMonitorTitle;
+
+  /// No description provided for @deleteMonitorConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove “{name}” and its history? This cannot be undone.'**
+  String deleteMonitorConfirm(String name);
+
+  /// No description provided for @monitorDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Site deleted'**
+  String get monitorDeleted;
+
   /// No description provided for @leastReliable.
   ///
   /// In en, this message translates to:
