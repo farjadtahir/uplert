@@ -95,13 +95,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         ],
       ),
       GoRoute(
-        path: Routes.monitorDetail,
-        parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) => MonitorDetailScreen(
-          monitorId: state.pathParameters['id']!,
-        ),
-      ),
-      GoRoute(
         path: Routes.addMonitor,
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const MonitorFormScreen(),
@@ -111,6 +104,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => MonitorFormScreen(
           monitorId: state.pathParameters['id'],
+        ),
+      ),
+      GoRoute(
+        path: Routes.monitorDetail,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => MonitorDetailScreen(
+          monitorId: state.pathParameters['id']!,
         ),
       ),
       GoRoute(

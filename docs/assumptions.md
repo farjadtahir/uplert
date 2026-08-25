@@ -93,3 +93,4 @@ Documented decisions for Phase 1 defaults. Update this file when assumptions cha
 49. **`AppInfo`** — centralizes version, build number, and flavor-specific display name for settings and `MaterialApp` title.
 50. **Delete monitor** — swipe left-to-right Delete on dashboard cards, plus delete in monitor detail; removes related checks/alerts/incidents.
 51. **Clear all** — Settings → Clear all resets monitors, alerts, incidents, appearance, and display name to Administrator; passcode is retained.
+52. **Add monitor route order** — `/app/monitors/new` is registered before `/app/monitors/:id` so “Add monitor” opens the form instead of treating `new` as a monitor id.
