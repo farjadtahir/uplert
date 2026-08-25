@@ -40,7 +40,9 @@ final biometricServiceProvider = Provider<BiometricService>((ref) {
 });
 
 final mockSeedProvider = Provider<MockSeed>((ref) {
-  return MockSeed(monitorCount: Env.mockMonitorCount);
+  // Live/API mode should not ship with generated demo monitors.
+  final count = Env.useMockData ? Env.mockMonitorCount : 0;
+  return MockSeed(monitorCount: count);
 });
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
