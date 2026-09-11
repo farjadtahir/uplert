@@ -6,10 +6,17 @@ import '../domain/settings_repository.dart';
 import '../domain/user_settings.dart';
 
 class MockSettingsRepository implements SettingsRepository {
-  MockSettingsRepository(this._seed);
+  MockSettingsRepository(this._seed, {this.onChanged});
+
+  /// Called after settings change, so they can be saved to disk.
+  final Future<void> Function()? onChanged;
 
   final MockSeed _seed;
-  late UserSettings _settings = _seed.settings;
+
+  // The seed is the single source of truth: it is what gets written to disk,
+  // and what `clearAllData` reads when deciding which settings to keep.
+  UserSettings get _settings => _seed.settings;
+  set _settings(UserSettings value) => _seed.settings = value;
 
   @override
   Future<UserSettings> getSettings() async => _settings;
@@ -17,6 +24,7 @@ class MockSettingsRepository implements SettingsRepository {
   @override
   Future<UserSettings> updateSettings(UserSettings settings) async {
     _settings = settings;
+    await onChanged?.call();
     return _settings;
   }
 
@@ -26,6 +34,7 @@ class MockSettingsRepository implements SettingsRepository {
   @override
   Future<void> revokeSession(String id) async {
     _seed.sessions.removeWhere((s) => s.id == id);
+    await onChanged?.call();
   }
 
   @override
@@ -41,6 +50,7 @@ class MockSettingsRepository implements SettingsRepository {
     final map = jsonDecode(json) as Map<String, dynamic>;
     if (map['settings'] is Map<String, dynamic>) {
       _settings = UserSettings.fromJson(map['settings'] as Map<String, dynamic>);
+      await onChanged?.call();
     }
   }
 
@@ -53,6 +63,6 @@ class MockSettingsRepository implements SettingsRepository {
   @override
   Future<void> resetAll() async {
     _seed.clearAllData();
-    _settings = _seed.settings;
+    await onChanged?.call();
   }
 }

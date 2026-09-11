@@ -18,7 +18,7 @@ Or manually:
 flutter run --flavor dev --dart-define=APP_FLAVOR=dev --dart-define=USE_MOCK_DATA=true
 ```
 
-Demo: create a 6-digit passcode on first launch, then use it to unlock.
+Demo: create a 4-digit passcode on first launch, then use it to unlock.
 
 ### Faster iteration (48 monitors)
 

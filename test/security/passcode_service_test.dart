@@ -12,16 +12,29 @@ void main() {
 
     test('set and verify passcode succeeds', () async {
       expect(await service.hasPasscode(), isFalse);
-      await service.setPasscode('123456');
+      await service.setPasscode('1234');
       expect(await service.hasPasscode(), isTrue);
-      expect(await service.verify('123456'), isTrue);
-      expect(await service.verify('000000'), isFalse);
+      expect(await service.verify('1234'), isTrue);
+      expect(await service.verify('0000'), isFalse);
+    });
+
+    test('rejects non-numeric passcodes', () async {
+      expect(
+        () => service.setPasscode('12ab'),
+        throwsA(isA<PasscodeFailure>()),
+      );
     });
 
     test('rejects invalid passcode lengths', () async {
       expect(() => service.setPasscode('12'), throwsA(isA<PasscodeFailure>()));
-      expect(() => service.setPasscode('1234'), throwsA(isA<PasscodeFailure>()));
-      expect(() => service.setPasscode('12345'), throwsA(isA<PasscodeFailure>()));
+      expect(
+        () => service.setPasscode('123456'),
+        throwsA(isA<PasscodeFailure>()),
+      );
+      expect(
+        () => service.setPasscode('12345'),
+        throwsA(isA<PasscodeFailure>()),
+      );
     });
   });
 }

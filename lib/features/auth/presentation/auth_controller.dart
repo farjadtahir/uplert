@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/di/providers.dart';
+import '../../../core/security/passcode_service.dart';
 import '../data/mock_auth_repository.dart';
 import '../domain/auth_session.dart';
 
@@ -19,14 +20,13 @@ class AuthController extends ChangeNotifier {
   AuthSession? _session;
   bool _loading = true;
   bool _needsSetup = false;
-  int _passcodeLength = 6;
   String? _error;
   Duration? _lockoutRemaining;
 
   bool get isLoading => _loading;
   bool get isAuthenticated => _session != null;
   bool get needsPasscodeSetup => _needsSetup;
-  int get passcodeLength => _passcodeLength;
+  int get passcodeLength => PasscodeService.digits;
   AuthSession? get session => _session;
   String? get error => _error;
   Duration? get lockoutRemaining => _lockoutRemaining;
@@ -39,7 +39,6 @@ class AuthController extends ChangeNotifier {
     try {
       final repo = _ref.read(authRepositoryProvider);
       _needsSetup = !(await repo.hasPasscode());
-      _passcodeLength = await repo.passcodeLength();
       _session = await repo.restoreSession();
       await _refreshLockout();
     } finally {
@@ -64,11 +63,10 @@ class AuthController extends ChangeNotifier {
       await _ref.read(settingsRepositoryProvider).updateSettings(
             settings.copyWith(
               passcodeEnabled: true,
-              passcodeLength: passcode.length,
+              passcodeLength: PasscodeService.digits,
             ),
           );
       _needsSetup = false;
-      _passcodeLength = passcode.length;
       return await unlockWithPasscode(passcode);
     } catch (e) {
       _error = e.toString();
@@ -150,11 +148,6 @@ class AuthController extends ChangeNotifier {
     notifyListeners();
     try {
       await _ref.read(authRepositoryProvider).changePasscode(current, newPasscode);
-      _passcodeLength = newPasscode.length;
-      final settings = await _ref.read(settingsRepositoryProvider).getSettings();
-      await _ref.read(settingsRepositoryProvider).updateSettings(
-            settings.copyWith(passcodeLength: newPasscode.length),
-          );
       notifyListeners();
       return true;
     } catch (e) {

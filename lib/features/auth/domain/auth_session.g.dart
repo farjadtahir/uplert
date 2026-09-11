@@ -45,7 +45,7 @@ _AuthSession _$AuthSessionFromJson(Map<String, dynamic> json) => _AuthSession(
 
 Map<String, dynamic> _$AuthSessionToJson(_AuthSession instance) =>
     <String, dynamic>{
-      'user': instance.user,
-      'tokens': instance.tokens,
+      'user': instance.user.toJson(),
+      'tokens': instance.tokens.toJson(),
       'serverUrl': instance.serverUrl,
     };

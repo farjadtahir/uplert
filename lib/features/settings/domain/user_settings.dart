@@ -44,7 +44,7 @@ abstract class UserSettings with _$UserSettings {
     Map<String, String> defaultSoundByPriority,
     @Default(true) bool inAppBanners,
     @Default(false) bool passcodeEnabled,
-    @Default(6) int passcodeLength,
+    @Default(4) int passcodeLength,
     @Default(false) bool biometricUnlockEnabled,
     @Default(AutoLockTiming.oneMinute) AutoLockTiming autoLockTiming,
     @Default(true) bool obscureAppSwitcher,

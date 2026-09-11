@@ -58,7 +58,7 @@ Map<String, dynamic> _$NotificationProfileToJson(
   'channels': instance.channels
       .map((e) => _$NotificationChannelTypeEnumMap[e]!)
       .toList(),
-  'escalationRules': instance.escalationRules,
+  'escalationRules': instance.escalationRules.map((e) => e.toJson()).toList(),
   'reNotifyIntervalMinutes': instance.reNotifyIntervalMinutes,
   'maxRepeats': instance.maxRepeats,
 };

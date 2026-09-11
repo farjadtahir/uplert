@@ -64,12 +64,18 @@ class MonitorDetailScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: theme.colorScheme.surface,
       body: async.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) => ErrorState(
-          title: l10n.errorGenericTitle,
-          body: l10n.errorGenericBody,
-          retryLabel: l10n.retry,
-          onRetry: () => ref.invalidate(monitorDetailProvider(monitorId)),
+        // Loading and error states keep their own app bar so the back button
+        // stays reachable when the monitor never loads.
+        loading: () => const _DetailScaffoldMessage(
+          child: Center(child: CircularProgressIndicator()),
+        ),
+        error: (_, _) => _DetailScaffoldMessage(
+          child: ErrorState(
+            title: l10n.errorGenericTitle,
+            body: l10n.errorGenericBody,
+            retryLabel: l10n.retry,
+            onRetry: () => ref.invalidate(monitorDetailProvider(monitorId)),
+          ),
         ),
         data: (monitor) {
           final next = monitor.nextCheckAt;
@@ -88,7 +94,7 @@ class MonitorDetailScreen extends ConsumerWidget {
                 ),
                 leading: IconButton(
                   icon: const Icon(Icons.arrow_back),
-                  onPressed: () => context.pop(),
+                  onPressed: () => _leaveDetail(context),
                 ),
                 actions: [
                   IconButton(
@@ -295,7 +301,41 @@ class MonitorDetailScreen extends ConsumerWidget {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l10n.monitorDeleted)),
       );
-      context.pop();
+      // The monitor is gone, so never leave this screen on the stack.
+      _leaveDetail(context);
     }
+  }
+}
+
+/// Returns to the previous screen, falling back to the dashboard when this
+/// screen was opened directly (for example from a notification deep link).
+void _leaveDetail(BuildContext context) {
+  if (context.canPop()) {
+    context.pop();
+  } else {
+    context.go(Routes.dashboard);
+  }
+}
+
+/// Wraps the detail screen's non-data states with a back-capable app bar.
+class _DetailScaffoldMessage extends StatelessWidget {
+  const _DetailScaffoldMessage({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        AppBar(
+          backgroundColor: Colors.transparent,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back),
+            onPressed: () => _leaveDetail(context),
+          ),
+        ),
+        Expanded(child: child),
+      ],
+    );
   }
 }

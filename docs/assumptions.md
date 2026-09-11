@@ -14,7 +14,7 @@ Documented decisions for Phase 1 defaults. Update this file when assumptions cha
 5. **`USE_MOCK_DATA` defaults to `true`** so the app runs standalone. Switch with `--dart-define=USE_MOCK_DATA=false` once a live API exists.
 6. **Checks never run on device** — only the backend performs HTTP/ping/SSL/etc. “Check now” and “test check” are API calls.
 7. **Mock seed size defaults to 500 monitors** in Phase 8 for performance validation. Override with `--dart-define=MOCK_MONITOR_COUNT=48` for faster iteration.
-8. **Auth is device-local passcode only** — no email/password or server URL. First launch creates a 6-digit passcode stored as PBKDF2 hash in secure storage. Unlocking creates a local session for the mock/live repositories.
+8. **Auth is device-local passcode only** — no email/password or server URL. First launch creates a 4-digit passcode stored as PBKDF2 hash in secure storage. Unlocking creates a local session for the mock/live repositories.
 9. **Theme preference** is stored in `SharedPreferences` locally in Phase 1. Account-level sync of appearance settings is deferred until settings API is wired.
 10. **Snake_case JSON** is the wire format in the API contract; Dart models use camelCase via `json_serializable` field rename (configured when live DTOs land). Phase 1 freezed `toJson` uses Dart field names for local/mock use.
 
@@ -62,7 +62,7 @@ Documented decisions for Phase 1 defaults. Update this file when assumptions cha
 
 ## Phase 6 (security settings)
 
-30. **Security settings screen** — change passcode (6-digit only), biometric toggle, auto-lock timing, privacy toggles (stored locally; platform hardening hooks deferred). Display name defaults to “Administrator” and can be edited from Settings.
+30. **Security settings screen** — change passcode (4-digit only), biometric toggle, auto-lock timing, privacy toggles (stored locally; platform hardening hooks deferred). Display name defaults to “Administrator” and can be edited from Settings.
 31. **Biometric unlock** — `local_auth` on unlock screen when enabled in settings; passcode fallback always available.
 32. **Auto-lock** — `AppLifecycleLock` signs out when background duration exceeds `AutoLockTiming`.
 33. **Failed attempts** — exponential lockout after 5 failures; optional passcode wipe after 10 when `wipeAfterTenFailedAttempts` is enabled.
@@ -94,3 +94,5 @@ Documented decisions for Phase 1 defaults. Update this file when assumptions cha
 50. **Delete monitor** — swipe left-to-right Delete on dashboard cards, plus delete in monitor detail; removes related checks/alerts/incidents.
 51. **Clear all** — Settings → Clear all resets monitors, alerts, incidents, appearance, and display name to Administrator; passcode is retained.
 52. **Add monitor route order** — `/app/monitors/new` is registered before `/app/monitors/:id` so “Add monitor” opens the form instead of treating `new` as a monitor id.
+53. **Passcode length** — fixed at 4 digits (`PasscodeService.digits`); no stored length metadata or legacy 6-digit path.
+54. **Version display** — Settings reads the installed package version via `package_info_plus`, so it always matches the shipped binary.

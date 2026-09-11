@@ -4,7 +4,10 @@ import '../domain/alert_repository.dart';
 import '../domain/notification_profile.dart';
 
 class MockAlertRepository implements AlertRepository {
-  MockAlertRepository(this._seed);
+  MockAlertRepository(this._seed, {this.onChanged});
+
+  /// Called after a saved notification profile changes.
+  final Future<void> Function()? onChanged;
 
   final MockSeed _seed;
 
@@ -55,6 +58,7 @@ class MockAlertRepository implements AlertRepository {
     } else {
       _seed.profiles.add(profile);
     }
+    await onChanged?.call();
     return profile;
   }
 }

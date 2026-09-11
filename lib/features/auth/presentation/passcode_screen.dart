@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/config/app_info.dart';
 import '../../../core/config/env.dart';
 import '../../../core/di/providers.dart';
+import '../../../core/security/passcode_service.dart';
 import '../../../core/theme/uplert_tokens.dart';
 import '../../../core/widgets/passcode_keypad.dart';
 import '../../../l10n/app_localizations.dart';
@@ -42,17 +44,29 @@ class _PasscodeScreenState extends ConsumerState<PasscodeScreen> {
     setState(() => _submitting = true);
     final ok = await ref.read(authControllerProvider).unlockWithBiometrics();
     if (!mounted) return;
+    setState(() => _submitting = false);
     if (!ok) {
-      setState(() => _submitting = false);
       final auth = ref.read(authControllerProvider);
       if (auth.error != null) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(auth.error!)),
         );
       }
-    } else {
-      setState(() => _submitting = false);
     }
+  }
+
+  void _startOver() {
+    setState(() {
+      _digits = '';
+      _firstPasscode = null;
+      _step = _PasscodeStep.enter;
+    });
+  }
+
+  Future<void> _flashError(String message) async {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    await Future<void>.delayed(const Duration(milliseconds: 450));
+    if (mounted) setState(() => _shake = false);
   }
 
   Future<void> _submit(String passcode) async {
@@ -90,11 +104,7 @@ class _PasscodeScreenState extends ConsumerState<PasscodeScreen> {
           _step = _PasscodeStep.enter;
           _firstPasscode = null;
         });
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.passcodeMismatch)),
-        );
-        await Future<void>.delayed(const Duration(milliseconds: 400));
-        if (mounted) setState(() => _shake = false);
+        await _flashError(l10n.passcodeMismatch);
         return;
       }
       ok = await auth.setupPasscode(passcode);
@@ -120,11 +130,7 @@ class _PasscodeScreenState extends ConsumerState<PasscodeScreen> {
           _firstPasscode = null;
         }
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message)),
-      );
-      await Future<void>.delayed(const Duration(milliseconds: 400));
-      if (mounted) setState(() => _shake = false);
+      await _flashError(message);
       return;
     }
 
@@ -143,19 +149,18 @@ class _PasscodeScreenState extends ConsumerState<PasscodeScreen> {
     final auth = ref.watch(authControllerProvider);
     final settingsAsync = ref.watch(settingsProvider);
 
-    final title = auth.needsPasscodeSetup
-        ? (_step == _PasscodeStep.enter
-            ? l10n.createPasscodeTitle
-            : l10n.confirmPasscodeTitle)
+    final isSetup = auth.needsPasscodeSetup;
+    final isConfirmStep = isSetup && _step == _PasscodeStep.confirm;
+
+    final title = isSetup
+        ? (isConfirmStep ? l10n.confirmPasscodeTitle : l10n.createPasscodeTitle)
         : l10n.enterPasscodeTitle;
 
-    final subtitle = auth.needsPasscodeSetup
-        ? (_step == _PasscodeStep.enter
-            ? l10n.createPasscodeBody
-            : l10n.confirmPasscodeBody)
+    final subtitle = isSetup
+        ? (isConfirmStep ? l10n.confirmPasscodeBody : l10n.createPasscodeBody)
         : l10n.enterPasscodeBody;
 
-    final showBiometrics = !auth.needsPasscodeSetup &&
+    final showBiometrics = !isSetup &&
         _biometricsAvailable == true &&
         settingsAsync.maybeWhen(
           data: (s) => s.biometricUnlockEnabled,
@@ -164,94 +169,237 @@ class _PasscodeScreenState extends ConsumerState<PasscodeScreen> {
 
     return Scaffold(
       body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.all(tokens.space5),
-          child: Column(
-            children: [
-              SizedBox(height: tokens.space6),
-              Text(
-                l10n.welcomeTitle,
-                style: theme.textTheme.displaySmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              SizedBox(height: tokens.space2),
-              Text(
-                l10n.welcomeSubtitle,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-              if (Env.useMockData) ...[
-                SizedBox(height: tokens.space4),
-                Material(
-                  color: theme.colorScheme.secondaryContainer,
-                  borderRadius: BorderRadius.circular(tokens.radiusSm),
-                  child: Padding(
-                    padding: EdgeInsets.all(tokens.space3),
-                    child: Text(
-                      l10n.mockModeBanner,
-                      style: theme.textTheme.labelLarge,
-                    ),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            return SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: tokens.space5,
+                    vertical: tokens.space5,
                   ),
-                ),
-              ],
-              const Spacer(),
-              AnimatedSlide(
-                offset: _shake ? const Offset(0.04, 0) : Offset.zero,
-                duration: const Duration(milliseconds: 80),
-                child: Column(
-                  children: [
-                    Text(
-                      title,
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                    SizedBox(height: tokens.space2),
-                    Text(
-                      subtitle,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                    if (auth.isLockedOut) ...[
-                      SizedBox(height: tokens.space2),
-                      Text(
-                        l10n.lockoutMessage(_lockoutSeconds(auth)),
-                        style: theme.textTheme.labelLarge?.copyWith(
-                          color: theme.colorScheme.error,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const _BrandLockup(),
+                      if (Env.useMockData) ...[
+                        SizedBox(height: tokens.space4),
+                        _MockBadge(label: l10n.mockModeBanner),
+                      ],
+                      SizedBox(height: tokens.space6),
+                      if (isSetup)
+                        Padding(
+                          padding: EdgeInsets.only(bottom: tokens.space3),
+                          child: _StepBadge(
+                            label: l10n.passcodeStep(
+                              isConfirmStep ? 2 : 1,
+                              2,
+                            ),
+                          ),
                         ),
+                      Text(
+                        title,
                         textAlign: TextAlign.center,
+                        style: theme.textTheme.headlineSmall?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      SizedBox(height: tokens.space2),
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 320),
+                        child: Text(
+                          subtitle,
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                            height: 1.4,
+                          ),
+                        ),
+                      ),
+                      if (auth.isLockedOut) ...[
+                        SizedBox(height: tokens.space4),
+                        _LockoutNotice(
+                          message: l10n.lockoutMessage(_lockoutSeconds(auth)),
+                        ),
+                      ],
+                      SizedBox(height: tokens.space5),
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 320),
+                        child: PasscodeKeypad(
+                          length: PasscodeService.digits,
+                          digits: _digits,
+                          enabled: !_submitting && !auth.isLockedOut,
+                          error: _shake,
+                          onBiometric: showBiometrics ? _tryBiometrics : null,
+                          onChanged: (value) => setState(() => _digits = value),
+                          onSubmitted: _submit,
+                        ),
+                      ),
+                      SizedBox(height: tokens.space2),
+                      SizedBox(
+                        height: tokens.space8,
+                        child: isConfirmStep
+                            ? TextButton(
+                                onPressed: _submitting ? null : _startOver,
+                                child: Text(l10n.startOver),
+                              )
+                            : null,
                       ),
                     ],
-                  ],
+                  ),
                 ),
               ),
-              SizedBox(height: tokens.space6),
-              PasscodeKeypad(
-                length: auth.needsPasscodeSetup ? 6 : auth.passcodeLength,
-                digits: _digits,
-                enabled: !_submitting && !auth.isLockedOut,
-                error: _shake,
-                onChanged: (value) => setState(() => _digits = value),
-                onSubmitted: _submit,
-              ),
-              if (showBiometrics) ...[
-                SizedBox(height: tokens.space4),
-                TextButton.icon(
-                  onPressed: _submitting ? null : _tryBiometrics,
-                  icon: const Icon(Icons.fingerprint),
-                  label: Text(l10n.useBiometrics),
-                ),
-              ],
-              const Spacer(flex: 2),
-            ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+/// App mark and name. Uses the flavor-aware display name so staging and dev
+/// builds identify themselves on the lock screen.
+class _BrandLockup extends StatelessWidget {
+  const _BrandLockup();
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 60,
+          height: 60,
+          decoration: BoxDecoration(
+            color: theme.colorScheme.primaryContainer,
+            borderRadius: BorderRadius.circular(tokens.radiusLg),
+          ),
+          child: Icon(
+            Icons.monitor_heart_rounded,
+            size: 32,
+            color: theme.colorScheme.onPrimaryContainer,
           ),
         ),
+        SizedBox(height: tokens.space3),
+        Text(
+          AppInfo.displayName,
+          style: theme.textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.w700,
+            letterSpacing: -0.4,
+          ),
+        ),
+        SizedBox(height: tokens.space1),
+        Text(
+          l10n.welcomeSubtitle,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _StepBadge extends StatelessWidget {
+  const _StepBadge({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final theme = Theme.of(context);
+
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: tokens.space3,
+        vertical: tokens.space1,
+      ),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(tokens.radiusLg),
+      ),
+      child: Text(
+        label,
+        style: theme.textTheme.labelSmall?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+          fontWeight: FontWeight.w600,
+          letterSpacing: 0.4,
+        ),
+      ),
+    );
+  }
+}
+
+class _MockBadge extends StatelessWidget {
+  const _MockBadge({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final theme = Theme.of(context);
+
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: tokens.space3,
+        vertical: tokens.space1,
+      ),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(tokens.radiusSm),
+      ),
+      child: Text(
+        label,
+        style: theme.textTheme.labelSmall?.copyWith(
+          color: theme.colorScheme.onSecondaryContainer,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+  }
+}
+
+class _LockoutNotice extends StatelessWidget {
+  const _LockoutNotice({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final theme = Theme.of(context);
+
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: tokens.space3,
+        vertical: tokens.space2,
+      ),
+      decoration: BoxDecoration(
+        color: tokens.bannerBackground,
+        borderRadius: BorderRadius.circular(tokens.radiusSm),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.lock_clock, size: 18, color: tokens.bannerForeground),
+          SizedBox(width: tokens.space2),
+          Flexible(
+            child: Text(
+              message,
+              style: theme.textTheme.labelLarge?.copyWith(
+                color: tokens.bannerForeground,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

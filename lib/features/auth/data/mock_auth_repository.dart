@@ -52,9 +52,6 @@ class MockAuthRepository implements AuthRepository {
   Future<bool> hasPasscode() => _passcodeService.hasPasscode();
 
   @override
-  Future<int> passcodeLength() => _passcodeService.passcodeLength();
-
-  @override
   Future<void> setupPasscode(String passcode) async {
     await _passcodeService.setPasscode(passcode);
   }

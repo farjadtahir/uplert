@@ -29,7 +29,9 @@
   "lastUpdated": "Last updated {time}",
   "@lastUpdated": {
     "placeholders": {
-      "time": { "type": "String" }
+      "time": {
+        "type": "String"
+      }
     }
   },
   "offlineBanner": "You're offline. Showing cached data.",
@@ -41,7 +43,9 @@
   "monitorsCount": "{count, plural, =0{No monitors} one{1 monitor} other{{count} monitors}}",
   "@monitorsCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "availability": "Availability",
@@ -61,9 +65,21 @@
   "passcodeFailed": "Incorrect passcode. Try again.",
   "passcodeMismatch": "Passcodes do not match. Start over.",
   "createPasscodeTitle": "Create passcode",
-  "createPasscodeBody": "Choose a 6-digit passcode to unlock Uplert on this device.",
+  "createPasscodeBody": "Choose a 4-digit passcode to unlock Uplert on this device.",
   "confirmPasscodeTitle": "Confirm passcode",
   "confirmPasscodeBody": "Enter the same passcode again.",
+  "passcodeStep": "Step {current} of {total}",
+  "@passcodeStep": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "startOver": "Start over",
   "enterPasscodeTitle": "Enter passcode",
   "enterPasscodeBody": "Unlock Uplert to view your monitors.",
   "biometricsPromptTitle": "Enable biometric unlock?",
@@ -73,13 +89,17 @@
   "msUnit": "{value} ms",
   "@msUnit": {
     "placeholders": {
-      "value": { "type": "int" }
+      "value": {
+        "type": "int"
+      }
     }
   },
   "nextCheckIn": "Next check in {time}",
   "@nextCheckIn": {
     "placeholders": {
-      "time": { "type": "String" }
+      "time": {
+        "type": "String"
+      }
     }
   },
   "noIncidentsTitle": "No incidents",
@@ -117,34 +137,46 @@
   "refreshInterval": "Refresh every {seconds}s",
   "@refreshInterval": {
     "placeholders": {
-      "seconds": { "type": "int" }
+      "seconds": {
+        "type": "int"
+      }
     }
   },
   "versionLabel": "Version {version}",
   "@versionLabel": {
     "placeholders": {
-      "version": { "type": "String" }
+      "version": {
+        "type": "String"
+      }
     }
   },
   "buildEnvironment": "Environment",
   "buildEnvironmentValue": "Build · {flavor}",
   "@buildEnvironmentValue": {
     "placeholders": {
-      "flavor": { "type": "String" }
+      "flavor": {
+        "type": "String"
+      }
     }
   },
   "monitorUsage": "{used} / {limit} monitors",
   "@monitorUsage": {
     "placeholders": {
-      "used": { "type": "int" },
-      "limit": { "type": "int" }
+      "used": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
     }
   },
   "signOutConfirm": "Sign out and return to the passcode screen?",
   "monitorsDownBanner": "{count, plural, one{1 monitor currently down} other{{count} monitors currently down}}",
   "@monitorsDownBanner": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "clearAll": "Clear all",
@@ -156,7 +188,9 @@
   "deleteMonitorConfirm": "Remove “{name}” and its history? This cannot be undone.",
   "@deleteMonitorConfirm": {
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "monitorDeleted": "Site deleted",
@@ -166,7 +200,9 @@
   "needsAttention": "{count, plural, one{1 monitor needs attention} other{{count} monitors need attention}}",
   "@needsAttention": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "monitorsSection": "Monitors",
@@ -175,32 +211,42 @@
   "uptime24h": "{value}% uptime · 24h",
   "@uptime24h": {
     "placeholders": {
-      "value": { "type": "String" }
+      "value": {
+        "type": "String"
+      }
     }
   },
   "justNow": "Just now",
   "minutesAgo": "{count}m ago",
   "@minutesAgo": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "hoursAgo": "{count}h ago",
   "@hoursAgo": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "daysAgo": "{count}d ago",
   "@daysAgo": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "monitorsDegradedBanner": "{count, plural, one{1 monitor is degraded} other{{count} monitors are degraded}}",
   "@monitorsDegradedBanner": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "sortBy": "Sort by",
@@ -217,19 +263,25 @@
   "sslIssuer": "Issuer: {issuer}",
   "@sslIssuer": {
     "placeholders": {
-      "issuer": { "type": "String" }
+      "issuer": {
+        "type": "String"
+      }
     }
   },
   "sslExpires": "Expires {date}",
   "@sslExpires": {
     "placeholders": {
-      "date": { "type": "String" }
+      "date": {
+        "type": "String"
+      }
     }
   },
   "sslDaysRemaining": "{days, plural, one{1 day remaining} other{{days} days remaining}}",
   "@sslDaysRemaining": {
     "placeholders": {
-      "days": { "type": "int" }
+      "days": {
+        "type": "int"
+      }
     }
   },
   "addMonitorTitle": "Add monitor",
@@ -276,8 +328,12 @@
   "testCheckResult": "HTTP {code} · {ms} ms",
   "@testCheckResult": {
     "placeholders": {
-      "code": { "type": "String" },
-      "ms": { "type": "int" }
+      "code": {
+        "type": "String"
+      },
+      "ms": {
+        "type": "int"
+      }
     }
   },
   "monitorSaved": "Monitor saved",
@@ -318,7 +374,9 @@
   "passcodeLengthLabel": "{digits}-digit passcode",
   "@passcodeLengthLabel": {
     "placeholders": {
-      "digits": { "type": "int" }
+      "digits": {
+        "type": "int"
+      }
     }
   },
   "changePasscodeToUpdateLength": "Change your passcode to switch length.",
@@ -332,7 +390,9 @@
   "autoLockSelectedSummary": "Currently: {timing}",
   "@autoLockSelectedSummary": {
     "placeholders": {
-      "timing": { "type": "String" }
+      "timing": {
+        "type": "String"
+      }
     }
   },
   "autoLockImmediately": "Immediate",
@@ -360,7 +420,9 @@
   "lockoutMessage": "Too many attempts. Try again in {seconds}s.",
   "@lockoutMessage": {
     "placeholders": {
-      "seconds": { "type": "int" }
+      "seconds": {
+        "type": "int"
+      }
     }
   },
   "dataWipedMessage": "Too many failed attempts. Passcode was reset.",
@@ -374,25 +436,33 @@
   "durationSeconds": "{count}s",
   "@durationSeconds": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "durationMinutes": "{count}m",
   "@durationMinutes": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "durationHours": "{count}h",
   "@durationHours": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "incidentDurationLabel": "Duration: {duration}",
   "@incidentDurationLabel": {
     "placeholders": {
-      "duration": { "type": "String" }
+      "duration": {
+        "type": "String"
+      }
     }
   },
   "affectedRegions": "Affected regions",
@@ -423,8 +493,12 @@
   "responseTimeChartSummary": "Response time chart with {count} checks, latest {latestMs} milliseconds",
   "@responseTimeChartSummary": {
     "placeholders": {
-      "count": { "type": "int" },
-      "latestMs": { "type": "int" }
+      "count": {
+        "type": "int"
+      },
+      "latestMs": {
+        "type": "int"
+      }
     }
   },
   "passcodeDigitEntered": "Digit entered",
@@ -433,7 +507,9 @@
   "passcodeDigit": "Digit {digit}",
   "@passcodeDigit": {
     "placeholders": {
-      "digit": { "type": "String" }
+      "digit": {
+        "type": "String"
+      }
     }
   }
 }

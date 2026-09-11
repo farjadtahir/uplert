@@ -45,9 +45,11 @@ class PasscodeService {
   PasscodeService({SecureKeyStore? store})
       : _store = store ?? FlutterSecureKeyStore();
 
+  /// The app uses a fixed-length numeric passcode.
+  static const digits = 4;
+
   static const _hashKey = 'passcode_hash';
   static const _saltKey = 'passcode_salt';
-  static const _lengthKey = 'passcode_length';
   static const _iterations = 100000;
 
   final SecureKeyStore _store;
@@ -57,20 +59,14 @@ class PasscodeService {
     return hash != null && hash.isNotEmpty;
   }
 
-  Future<int> passcodeLength() async {
-    final raw = await _store.read(_lengthKey);
-    return int.tryParse(raw ?? '') ?? 6;
-  }
-
   Future<void> setPasscode(String passcode) async {
     if (!_isValid(passcode)) {
-      throw PasscodeFailure('Passcode must be 6 digits.');
+      throw PasscodeFailure('Passcode must be $digits digits.');
     }
     final salt = _generateSalt();
     final hash = _deriveHash(passcode, salt);
     await _store.write(_saltKey, base64Encode(salt));
     await _store.write(_hashKey, base64Encode(hash));
-    await _store.write(_lengthKey, passcode.length.toString());
   }
 
   Future<bool> verify(String passcode) async {
@@ -94,7 +90,6 @@ class PasscodeService {
   Future<void> clearPasscode() async {
     await _store.delete(_hashKey);
     await _store.delete(_saltKey);
-    await _store.delete(_lengthKey);
   }
 
   Future<void> changePasscode(String current, String newPasscode) async {
@@ -105,7 +100,7 @@ class PasscodeService {
   }
 
   bool _isValid(String passcode) {
-    if (passcode.length != 6) return false;
+    if (passcode.length != digits) return false;
     return RegExp(r'^\d+$').hasMatch(passcode);
   }
 

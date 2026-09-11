@@ -5,8 +5,6 @@ abstract class AuthRepository {
 
   Future<bool> hasPasscode();
 
-  Future<int> passcodeLength();
-
   Future<void> setupPasscode(String passcode);
 
   Future<void> changePasscode(String current, String newPasscode);

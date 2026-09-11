@@ -25,6 +25,8 @@ import '../notifications/push_transport_factory.dart';
 import '../notifications/notification_bootstrap.dart';
 import '../notifications/notification_coordinator.dart';
 import '../notifications/notification_permission_service.dart';
+import '../persistence/seed_persistence.dart';
+import '../persistence/snapshot_store.dart';
 import '../theme/theme_controller.dart';
 
 final passcodeServiceProvider = Provider<PasscodeService>((ref) {
@@ -39,10 +41,30 @@ final biometricServiceProvider = Provider<BiometricService>((ref) {
   return BiometricService();
 });
 
+/// Durable storage for user-owned state. `main` swaps in the file-backed store;
+/// tests and non-persistent contexts get the in-memory one.
+final snapshotStoreProvider = Provider<SnapshotStore>((ref) {
+  return InMemorySnapshotStore();
+});
+
+/// State read back from disk at start-up, or null on a first run.
+/// Overridden in `main` once the snapshot has been loaded.
+final restoredSnapshotProvider = Provider<Map<String, dynamic>?>((ref) => null);
+
 final mockSeedProvider = Provider<MockSeed>((ref) {
   // Live/API mode should not ship with generated demo monitors.
   final count = Env.useMockData ? Env.mockMonitorCount : 0;
-  return MockSeed(monitorCount: count);
+  return MockSeed(
+    monitorCount: count,
+    snapshot: ref.watch(restoredSnapshotProvider),
+  );
+});
+
+final seedPersistenceProvider = Provider<SeedPersistence>((ref) {
+  return SeedPersistence(
+    seed: ref.watch(mockSeedProvider),
+    store: ref.watch(snapshotStoreProvider),
+  );
 });
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
@@ -54,10 +76,10 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) {
 });
 
 final monitorRepositoryProvider = Provider<MonitorRepository>((ref) {
-  if (Env.useMockData) {
-    return MockMonitorRepository(ref.watch(mockSeedProvider));
-  }
-  return MockMonitorRepository(ref.watch(mockSeedProvider));
+  return MockMonitorRepository(
+    ref.watch(mockSeedProvider),
+    onChanged: () => ref.read(seedPersistenceProvider).save(),
+  );
 });
 
 final incidentRepositoryProvider = Provider<IncidentRepository>((ref) {
@@ -68,10 +90,10 @@ final incidentRepositoryProvider = Provider<IncidentRepository>((ref) {
 });
 
 final alertRepositoryProvider = Provider<AlertRepository>((ref) {
-  if (Env.useMockData) {
-    return MockAlertRepository(ref.watch(mockSeedProvider));
-  }
-  return MockAlertRepository(ref.watch(mockSeedProvider));
+  return MockAlertRepository(
+    ref.watch(mockSeedProvider),
+    onChanged: () => ref.read(seedPersistenceProvider).save(),
+  );
 });
 
 final analyticsRepositoryProvider = Provider<AnalyticsRepository>((ref) {
@@ -82,10 +104,10 @@ final analyticsRepositoryProvider = Provider<AnalyticsRepository>((ref) {
 });
 
 final settingsRepositoryProvider = Provider<SettingsRepository>((ref) {
-  if (Env.useMockData) {
-    return MockSettingsRepository(ref.watch(mockSeedProvider));
-  }
-  return MockSettingsRepository(ref.watch(mockSeedProvider));
+  return MockSettingsRepository(
+    ref.watch(mockSeedProvider),
+    onChanged: () => ref.read(seedPersistenceProvider).save(),
+  );
 });
 
 final localNotificationServiceProvider = Provider<LocalNotificationService>(

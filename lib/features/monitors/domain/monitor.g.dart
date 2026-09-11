@@ -123,7 +123,7 @@ Map<String, dynamic> _$MonitorToJson(_Monitor instance) => <String, dynamic>{
   'httpMethod': _$HttpMethodEnumMap[instance.httpMethod]!,
   'requestHeaders': instance.requestHeaders,
   'requestBody': instance.requestBody,
-  'basicAuth': instance.basicAuth,
+  'basicAuth': instance.basicAuth?.toJson(),
   'expectedStatusCodes': instance.expectedStatusCodes,
   'keywordMustContain': instance.keywordMustContain,
   'keywordMustNotContain': instance.keywordMustNotContain,
@@ -138,7 +138,9 @@ Map<String, dynamic> _$MonitorToJson(_Monitor instance) => <String, dynamic>{
   'isPaused': instance.isPaused,
   'createdAt': instance.createdAt.toIso8601String(),
   'updatedAt': instance.updatedAt.toIso8601String(),
-  'maintenanceWindows': instance.maintenanceWindows,
+  'maintenanceWindows': instance.maintenanceWindows
+      .map((e) => e.toJson())
+      .toList(),
   'notificationProfileId': instance.notificationProfileId,
   'soundId': instance.soundId,
   'vibrationPattern': instance.vibrationPattern,

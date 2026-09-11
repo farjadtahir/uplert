@@ -1,0 +1,11 @@
+targets:
+  $default:
+    builders:
+      json_serializable:
+        options:
+          # Nested objects must serialise to real maps. Without this, toJson()
+          # returns embedded model instances that only survive a jsonEncode
+          # pass, so any code reading the map directly (saved-state restore,
+          # settings export) breaks on Monitor.basicAuth, maintenanceWindows,
+          # UserSettings.quietHours and NotificationProfile.escalationRules.
+          explicit_to_json: true

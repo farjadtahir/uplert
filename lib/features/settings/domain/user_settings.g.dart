@@ -61,7 +61,7 @@ _UserSettings _$UserSettingsFromJson(
       },
   inAppBanners: json['inAppBanners'] as bool? ?? true,
   passcodeEnabled: json['passcodeEnabled'] as bool? ?? false,
-  passcodeLength: (json['passcodeLength'] as num?)?.toInt() ?? 6,
+  passcodeLength: (json['passcodeLength'] as num?)?.toInt() ?? 4,
   biometricUnlockEnabled: json['biometricUnlockEnabled'] as bool? ?? false,
   autoLockTiming:
       $enumDecodeNullable(_$AutoLockTimingEnumMap, json['autoLockTiming']) ??
@@ -91,7 +91,7 @@ Map<String, dynamic> _$UserSettingsToJson(_UserSettings instance) =>
       'firstDayOfWeek': instance.firstDayOfWeek,
       'masterMute': instance.masterMute,
       'masterMuteUntil': instance.masterMuteUntil?.toIso8601String(),
-      'quietHours': instance.quietHours,
+      'quietHours': instance.quietHours?.toJson(),
       'defaultSoundByPriority': instance.defaultSoundByPriority,
       'inAppBanners': instance.inAppBanners,
       'passcodeEnabled': instance.passcodeEnabled,

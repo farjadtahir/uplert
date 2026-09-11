@@ -403,7 +403,7 @@ abstract class AppLocalizations {
   /// No description provided for @createPasscodeBody.
   ///
   /// In en, this message translates to:
-  /// **'Choose a 6-digit passcode to unlock Uplert on this device.'**
+  /// **'Choose a 4-digit passcode to unlock Uplert on this device.'**
   String get createPasscodeBody;
 
   /// No description provided for @confirmPasscodeTitle.
@@ -417,6 +417,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter the same passcode again.'**
   String get confirmPasscodeBody;
+
+  /// No description provided for @passcodeStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {current} of {total}'**
+  String passcodeStep(int current, int total);
+
+  /// No description provided for @startOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Start over'**
+  String get startOver;
 
   /// No description provided for @enterPasscodeTitle.
   ///

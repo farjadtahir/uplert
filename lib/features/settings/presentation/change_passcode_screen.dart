@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/di/providers.dart';
+import '../../../core/security/passcode_service.dart';
 import '../../../core/theme/uplert_tokens.dart';
 import '../../../core/widgets/passcode_keypad.dart';
 import '../../../l10n/app_localizations.dart';
@@ -35,6 +36,7 @@ class _ChangePasscodeScreenState extends ConsumerState<ChangePasscodeScreen> {
     switch (_step) {
       case _ChangePasscodeStep.current:
         final valid = await ref.read(passcodeServiceProvider).verify(passcode);
+        if (!mounted) return;
         if (!valid) {
           _fail(l10n.passcodeFailed);
           return;
@@ -93,7 +95,6 @@ class _ChangePasscodeScreenState extends ConsumerState<ChangePasscodeScreen> {
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
     final theme = Theme.of(context);
-    final auth = ref.watch(authControllerProvider);
 
     final title = switch (_step) {
       _ChangePasscodeStep.current => l10n.enterCurrentPasscode,
@@ -122,9 +123,7 @@ class _ChangePasscodeScreenState extends ConsumerState<ChangePasscodeScreen> {
               ),
               SizedBox(height: tokens.space6),
               PasscodeKeypad(
-                length: _step == _ChangePasscodeStep.current
-                    ? auth.passcodeLength
-                    : 6,
+                length: PasscodeService.digits,
                 digits: _digits,
                 enabled: !_submitting,
                 error: _shake,

@@ -176,13 +176,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get createPasscodeBody =>
-      'Choose a 6-digit passcode to unlock Uplert on this device.';
+      'Choose a 4-digit passcode to unlock Uplert on this device.';
 
   @override
   String get confirmPasscodeTitle => 'Confirm passcode';
 
   @override
   String get confirmPasscodeBody => 'Enter the same passcode again.';
+
+  @override
+  String passcodeStep(int current, int total) {
+    return 'Step $current of $total';
+  }
+
+  @override
+  String get startOver => 'Start over';
 
   @override
   String get enterPasscodeTitle => 'Enter passcode';

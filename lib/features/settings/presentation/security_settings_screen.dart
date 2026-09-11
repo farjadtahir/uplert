@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 
 import '../../../core/di/providers.dart';
 import '../../../core/routing/routes.dart';
+import '../../../core/security/passcode_service.dart';
 import '../../../core/theme/uplert_tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/presentation/auth_controller.dart';
@@ -95,7 +96,7 @@ class _SecuritySettingsScreenState extends ConsumerState<SecuritySettingsScreen>
                   SettingsNavTile(
                     icon: Icons.pin_outlined,
                     title: l10n.changePasscode,
-                    subtitle: l10n.passcodeLengthLabel(6),
+                    subtitle: l10n.passcodeLengthLabel(PasscodeService.digits),
                     onTap: auth.needsPasscodeSetup
                         ? null
                         : () => context.push(Routes.changePasscode),

@@ -304,6 +304,7 @@ class MonitorFormController
   }
 
   Future<Monitor?> save() async {
+    if (state.isSaving) return null;
     final draft = _draftWithParsedFields();
     final validation = validateMonitorForm(
       monitor: draft,
@@ -314,7 +315,7 @@ class MonitorFormController
       return null;
     }
 
-    state = state.copyWith(isSaving: true, clearErrors: true);
+    state = state.copyWith(isSaving: true, clearErrors: true, clearLoadError: true);
     try {
       final repo = ref.read(monitorRepositoryProvider);
       final now = DateTime.now().toUtc();
@@ -340,6 +341,7 @@ class MonitorFormController
   }
 
   Future<void> runTestCheck() async {
+    if (state.isTesting || state.isSaving) return;
     final draft = _draftWithParsedFields();
     final validation = validateMonitorForm(
       monitor: draft,
@@ -351,7 +353,7 @@ class MonitorFormController
       return;
     }
 
-    state = state.copyWith(isTesting: true, clearTestResult: true);
+    state = state.copyWith(isTesting: true, clearTestResult: true, clearLoadError: true);
     try {
       final repo = ref.read(monitorRepositoryProvider);
       final result = state.isEdit

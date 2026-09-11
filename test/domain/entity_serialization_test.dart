@@ -58,16 +58,16 @@ void main() {
 
     test('setup and unlock with passcode', () async {
       expect(await repo.hasPasscode(), isFalse);
-      await repo.setupPasscode('123456');
+      await repo.setupPasscode('1234');
       expect(await repo.hasPasscode(), isTrue);
-      final session = await repo.unlockWithPasscode('123456');
+      final session = await repo.unlockWithPasscode('1234');
       expect(session.user.id, isNotEmpty);
     });
 
     test('unlock rejects wrong passcode', () async {
-      await repo.setupPasscode('123456');
+      await repo.setupPasscode('1234');
       expect(
-        () => repo.unlockWithPasscode('654321'),
+        () => repo.unlockWithPasscode('4321'),
         throwsA(isA<AuthFailure>()),
       );
     });

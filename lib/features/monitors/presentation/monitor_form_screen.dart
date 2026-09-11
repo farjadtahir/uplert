@@ -30,6 +30,7 @@ class MonitorFormScreen extends ConsumerStatefulWidget {
 }
 
 class _MonitorFormScreenState extends ConsumerState<MonitorFormScreen> {
+  bool _allowPop = false;
   late final TextEditingController _nameController;
   late final TextEditingController _urlController;
   late final TextEditingController _keywordController;
@@ -191,11 +192,14 @@ class _MonitorFormScreenState extends ConsumerState<MonitorFormScreen> {
     ];
 
     return PopScope(
-      canPop: !form.isDirty,
+      canPop: _allowPop || !form.isDirty,
       onPopInvokedWithResult: (didPop, result) async {
         if (didPop) return;
         if (await _onWillPop() && context.mounted) {
-          context.pop();
+          setState(() => _allowPop = true);
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (context.mounted) context.pop();
+          });
         }
       },
       child: Scaffold(
@@ -210,7 +214,7 @@ class _MonitorFormScreenState extends ConsumerState<MonitorFormScreen> {
                   height: 20,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: theme.colorScheme.onPrimary,
+                    color: theme.colorScheme.primary,
                   ),
                 ),
               )
@@ -287,13 +291,22 @@ class _MonitorFormScreenState extends ConsumerState<MonitorFormScreen> {
                 },
               ),
             ),
+            if (form.loadError != null)
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: tokens.space4),
+                child: Text(
+                  l10n.errorGenericBody,
+                  style: TextStyle(color: theme.colorScheme.error),
+                  semanticsLabel: l10n.errorGenericBody,
+                ),
+              ),
             if (form.testResult != null)
               _TestResultBanner(result: form.testResult!, l10n: l10n),
             _FormNavBar(
               step: form.step,
               isTesting: form.isTesting,
               onBack: form.step > 0 ? controller.previousStep : null,
-              onNext: form.step < 3
+              onNext: form.isSaving ? null : form.step < 3
                   ? () {
                       if (controller.nextStep()) return;
                     }
@@ -811,7 +824,7 @@ class _FormNavBar extends StatelessWidget {
   final int step;
   final bool isTesting;
   final VoidCallback? onBack;
-  final VoidCallback onNext;
+  final VoidCallback? onNext;
   final Future<void> Function() onTest;
   final AppLocalizations l10n;
 

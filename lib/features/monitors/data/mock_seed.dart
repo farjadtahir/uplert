@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
+
 import 'package:uuid/uuid.dart';
 
 import '../../../core/domain/enums.dart';
@@ -17,10 +19,17 @@ import '../domain/ssl_info.dart';
 /// In-memory seed used by all mock repositories. Generates realistic monitors,
 /// checks, incidents and alerts so the UI can be developed without a backend.
 class MockSeed {
-  MockSeed({int monitorCount = 48, DateTime? now})
-      : now = now ?? DateTime.now().toUtc() {
+  MockSeed({
+    int monitorCount = 48,
+    DateTime? now,
+    Map<String, dynamic>? snapshot,
+  }) : now = now ?? DateTime.now().toUtc() {
     _build(monitorCount: monitorCount);
+    if (snapshot != null) restoreSnapshot(snapshot);
   }
+
+  /// Bump when the saved shape changes incompatibly.
+  static const snapshotVersion = 1;
 
   final DateTime now;
   final _uuid = const Uuid();
@@ -366,6 +375,79 @@ class MockSeed {
       availabilityPercent: availability,
       generatedAt: now,
     );
+  }
+
+  /// The user-owned slice of this seed, as JSON.
+  ///
+  /// Simulated telemetry (check results, SSL info, incidents, alert history) is
+  /// deliberately left out: it is generated, not entered by the user, and it
+  /// would grow without bound.
+  Map<String, dynamic> toSnapshot() {
+    return {
+      'version': snapshotVersion,
+      'savedAt': DateTime.now().toUtc().toIso8601String(),
+      'monitors': [for (final monitor in monitors) monitor.toJson()],
+      'groups': [for (final group in groups) group.toJson()],
+      'settings': settings.toJson(),
+      'notificationProfiles': [for (final p in profiles) p.toJson()],
+    };
+  }
+
+  /// Replaces the user-owned slice with a previously saved [snapshot].
+  ///
+  /// Every section is decoded independently and a section that fails to parse
+  /// is skipped, so a partially damaged file still restores what it can.
+  void restoreSnapshot(Map<String, dynamic> snapshot) {
+    final version = snapshot['version'];
+    // A file written by a newer build may use a shape this one cannot read.
+    if (version is! int || version > snapshotVersion) return;
+
+    final restoredMonitors = _decodeList(snapshot['monitors'], Monitor.fromJson);
+    if (restoredMonitors != null) {
+      monitors = restoredMonitors;
+      // Generated history belongs to monitors that no longer exist.
+      final ids = {for (final monitor in monitors) monitor.id};
+      checksByMonitor.removeWhere((id, _) => !ids.contains(id));
+      sslByMonitor.removeWhere((id, _) => !ids.contains(id));
+      incidents.removeWhere((i) => !ids.contains(i.monitorId));
+      alerts.removeWhere((a) => !ids.contains(a.monitorId));
+      session = session.copyWith(
+        user: session.user.copyWith(monitorUsage: monitors.length),
+      );
+    }
+
+    final restoredGroups = _decodeList(snapshot['groups'], MonitorGroup.fromJson);
+    if (restoredGroups != null) groups = restoredGroups;
+
+    final restoredProfiles =
+        _decodeList(snapshot['notificationProfiles'], NotificationProfile.fromJson);
+    if (restoredProfiles != null) profiles = restoredProfiles;
+
+    final rawSettings = snapshot['settings'];
+    if (rawSettings is Map<String, dynamic>) {
+      try {
+        settings = UserSettings.fromJson(rawSettings);
+      } catch (error) {
+        debugPrint('Uplert: skipped unreadable saved settings ($error)');
+      }
+    }
+  }
+
+  static List<T>? _decodeList<T>(
+    Object? raw,
+    T Function(Map<String, dynamic>) fromJson,
+  ) {
+    if (raw is! List) return null;
+    final out = <T>[];
+    for (final entry in raw) {
+      if (entry is! Map<String, dynamic>) continue;
+      try {
+        out.add(fromJson(entry));
+      } catch (error) {
+        debugPrint('Uplert: skipped unreadable saved $T ($error)');
+      }
+    }
+    return out;
   }
 
   /// Clears monitors and related history while keeping auth/security defaults.

@@ -45,7 +45,7 @@ Secondary: Business
 4+
 
 ## Review notes
-- Demo passcode: create any 6-digit code on first launch
+- Demo passcode: create any 4-digit code on first launch
 - Mock data mode is enabled in dev/staging builds (`USE_MOCK_DATA=true`)
 - Push notifications use local delivery by default; enable FCM with `--dart-define=FCM_CONFIGURED=true` when Firebase is wired
 - Apple Critical Alerts entitlement not yet requested

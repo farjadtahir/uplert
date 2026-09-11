@@ -10,7 +10,12 @@ import '../domain/ssl_info.dart';
 import 'mock_seed.dart';
 
 class MockMonitorRepository implements MonitorRepository {
-  MockMonitorRepository(this._seed);
+  MockMonitorRepository(this._seed, {this.onChanged});
+
+  /// Called after anything the user owns changes, so it can be saved to disk.
+  final Future<void> Function()? onChanged;
+
+  Future<void> _persist() async => onChanged?.call();
 
   final MockSeed _seed;
   final _statusController = StreamController<List<Monitor>>.broadcast();
@@ -113,6 +118,7 @@ class MockMonitorRepository implements MonitorRepository {
   Future<Monitor> createMonitor(Monitor monitor) async {
     _seed.monitors.insert(0, monitor);
     _emit();
+    await _persist();
     return monitor;
   }
 
@@ -121,6 +127,7 @@ class MockMonitorRepository implements MonitorRepository {
     final i = _seed.monitors.indexWhere((m) => m.id == monitor.id);
     if (i >= 0) _seed.monitors[i] = monitor;
     _emit();
+    await _persist();
     return monitor;
   }
 
@@ -139,6 +146,7 @@ class MockMonitorRepository implements MonitorRepository {
     ];
     _mutedUntil.remove(id);
     _emit();
+    await _persist();
   }
 
   /// Removes every monitor and related mock history.
@@ -146,6 +154,7 @@ class MockMonitorRepository implements MonitorRepository {
     _mutedUntil.clear();
     _seed.clearAllData();
     _emit();
+    await _persist();
   }
 
   /// Re-emits after another layer (e.g. settings reset) mutated the seed.
@@ -164,6 +173,7 @@ class MockMonitorRepository implements MonitorRepository {
     );
     _seed.monitors[i] = updated;
     _emit();
+    await _persist();
     return updated;
   }
 
