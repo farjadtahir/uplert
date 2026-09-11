@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import '../../monitors/data/mock_seed.dart';
 import '../domain/device_token.dart';
 import '../domain/settings_repository.dart';
@@ -36,29 +34,6 @@ class MockSettingsRepository implements SettingsRepository {
     _seed.sessions.removeWhere((s) => s.id == id);
     await onChanged?.call();
   }
-
-  @override
-  Future<String> exportJson() async {
-    return const JsonEncoder.withIndent('  ').convert({
-      'settings': _settings.toJson(),
-      'exportedAt': DateTime.now().toUtc().toIso8601String(),
-    });
-  }
-
-  @override
-  Future<void> importJson(String json) async {
-    final map = jsonDecode(json) as Map<String, dynamic>;
-    if (map['settings'] is Map<String, dynamic>) {
-      _settings = UserSettings.fromJson(map['settings'] as Map<String, dynamic>);
-      await onChanged?.call();
-    }
-  }
-
-  @override
-  Future<int> cacheSizeBytes() async => 2 * 1024 * 1024;
-
-  @override
-  Future<void> clearCache() async {}
 
   @override
   Future<void> resetAll() async {

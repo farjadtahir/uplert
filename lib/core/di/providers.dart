@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/security/biometric_service.dart';
 import '../../core/security/failed_attempt_service.dart';
 import '../../core/security/passcode_service.dart';
+import '../../core/security/screen_security_service.dart';
 import '../../features/alerts/data/mock_alert_repository.dart';
 import '../../features/alerts/domain/alert_repository.dart';
 import '../../features/analytics/data/mock_analytics_repository.dart';
@@ -16,6 +17,8 @@ import '../../features/monitors/data/mock_seed.dart';
 import '../../features/monitors/domain/monitor_repository.dart';
 import '../../features/settings/data/mock_settings_repository.dart';
 import '../../features/settings/domain/settings_repository.dart';
+import '../checks/check_engine.dart';
+import '../checks/check_scheduler.dart';
 import '../config/env.dart';
 import '../notifications/local_notification_service.dart';
 import '../notifications/local_push_transport.dart';
@@ -39,6 +42,10 @@ final failedAttemptServiceProvider = Provider<FailedAttemptService>((ref) {
 
 final biometricServiceProvider = Provider<BiometricService>((ref) {
   return BiometricService();
+});
+
+final screenSecurityServiceProvider = Provider<ScreenSecurityService>((ref) {
+  return const ScreenSecurityService();
 });
 
 /// Durable storage for user-owned state. `main` swaps in the file-backed store;
@@ -75,17 +82,32 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) {
   );
 });
 
-final monitorRepositoryProvider = Provider<MonitorRepository>((ref) {
+/// Performs monitor checks against the real network from this device.
+final checkEngineProvider = Provider<CheckEngine>((ref) => DeviceCheckEngine());
+
+/// Concrete repository, for the scheduler which needs the check-specific API.
+final localMonitorRepositoryProvider = Provider<MockMonitorRepository>((ref) {
   return MockMonitorRepository(
     ref.watch(mockSeedProvider),
+    checkEngine: ref.watch(checkEngineProvider),
     onChanged: () => ref.read(seedPersistenceProvider).save(),
   );
 });
 
+final monitorRepositoryProvider = Provider<MonitorRepository>((ref) {
+  return ref.watch(localMonitorRepositoryProvider);
+});
+
+final checkSchedulerProvider = Provider<CheckScheduler>((ref) {
+  final scheduler = CheckScheduler(
+    repository: ref.watch(localMonitorRepositoryProvider),
+    coordinator: ref.watch(notificationCoordinatorProvider),
+  );
+  ref.onDispose(scheduler.stop);
+  return scheduler;
+});
+
 final incidentRepositoryProvider = Provider<IncidentRepository>((ref) {
-  if (Env.useMockData) {
-    return MockIncidentRepository(ref.watch(mockSeedProvider));
-  }
   return MockIncidentRepository(ref.watch(mockSeedProvider));
 });
 
@@ -97,9 +119,6 @@ final alertRepositoryProvider = Provider<AlertRepository>((ref) {
 });
 
 final analyticsRepositoryProvider = Provider<AnalyticsRepository>((ref) {
-  if (Env.useMockData) {
-    return MockAnalyticsRepository(ref.watch(mockSeedProvider));
-  }
   return MockAnalyticsRepository(ref.watch(mockSeedProvider));
 });
 

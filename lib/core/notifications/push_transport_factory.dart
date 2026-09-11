@@ -1,25 +1,19 @@
 import 'package:flutter/foundation.dart';
 
-import 'fcm_push_transport.dart';
+import '../../features/monitors/data/mock_seed.dart';
 import 'local_push_transport.dart';
 import 'notification_coordinator.dart';
-import 'notification_delivery.dart';
 import 'push_transport.dart';
-import '../../features/monitors/data/mock_seed.dart';
 
+/// Alerts are raised on this device by the check scheduler, so the local
+/// transport is the only one. Remote push would need a server to send it and
+/// a Firebase project to route it; neither exists yet.
 PushTransport createPushTransport({
   required NotificationCoordinator coordinator,
   required MockSeed seed,
 }) {
-  if (NotificationDelivery.usesFcmTransport) {
-    if (kDebugMode) {
-      debugPrint('Uplert: using FCM push transport');
-    }
-    return FcmPushTransport(coordinator: coordinator, seed: seed);
-  }
-
   if (kDebugMode) {
-    debugPrint('Uplert: using local notification transport (FCM not configured)');
+    debugPrint('Uplert: alerts are raised on-device');
   }
   return LocalPushTransport(coordinator: coordinator, seed: seed);
 }

@@ -11,8 +11,8 @@ Documented decisions for Phase 1 defaults. Update this file when assumptions cha
 
 ## App behaviour
 
-5. **`USE_MOCK_DATA` defaults to `true`** so the app runs standalone. Switch with `--dart-define=USE_MOCK_DATA=false` once a live API exists.
-6. **Checks never run on device** — only the backend performs HTTP/ping/SSL/etc. “Check now” and “test check” are API calls.
+5. **`USE_MOCK_DATA` controls generated demo monitors only.** It never selected a live API: no API client was ever built, so both settings used the local repositories. With checks now running on device the flag only decides whether the seed ships demo monitors.
+6. **Checks run on device** (revised 2026-09-11) — `DeviceCheckEngine` performs real HTTP/TCP/DNS/SSL checks from the phone, and `CheckScheduler` runs them when due while the app is open. This replaces the original assumption that only a backend would run checks. ICMP ping is not possible for an app, so ping monitors use a TCP handshake; heartbeat monitors are inbound and report as unsupported.
 7. **Mock seed size defaults to 500 monitors** in Phase 8 for performance validation. Override with `--dart-define=MOCK_MONITOR_COUNT=48` for faster iteration.
 8. **Auth is device-local passcode only** — no email/password or server URL. First launch creates a 4-digit passcode stored as PBKDF2 hash in secure storage. Unlocking creates a local session for the mock/live repositories.
 9. **Theme preference** is stored in `SharedPreferences` locally in Phase 1. Account-level sync of appearance settings is deferred until settings API is wired.
@@ -28,9 +28,10 @@ Documented decisions for Phase 1 defaults. Update this file when assumptions cha
 
 ## Out of scope for Phase 1
 
-- Drift SQLite cache schema (interfaces only; persistence in later phase)
-- Dio client + interceptors
-- Firebase project wiring
+- Dio client + interceptors for a *backend API* (dio is now used by the check engine)
+- Firebase project wiring (removed 2026-09-11: drift, sqlite and Firebase packages
+  were unreferenced and were dropped to cut APK size; saved state uses a JSON
+  snapshot instead)
 - Full charting, forms, security keypad, golden tests
 - Paid dependencies (none introduced)
 
@@ -96,3 +97,11 @@ Documented decisions for Phase 1 defaults. Update this file when assumptions cha
 52. **Add monitor route order** — `/app/monitors/new` is registered before `/app/monitors/:id` so “Add monitor” opens the form instead of treating `new` as a monitor id.
 53. **Passcode length** — fixed at 4 digits (`PasscodeService.digits`); no stored length metadata or legacy 6-digit path.
 54. **Version display** — Settings reads the installed package version via `package_info_plus`, so it always matches the shipped binary.
+55. **Saved state** — monitors, groups, settings, notification profiles, mute
+    windows and check history are written to a JSON snapshot in the app's support
+    directory after every change, and reloaded before the first frame.
+56. **Background checks** — not implemented. Timers stop when the app is
+    backgrounded, so checks resume on next launch. True background execution
+    needs WorkManager on Android and is heavily limited on iOS.
+57. **Screen privacy** — Android maps both privacy toggles onto `FLAG_SECURE`;
+    iOS covers the window while inactive. iOS cannot block screenshots.

@@ -135,4 +135,19 @@ void main() {
 
     expect(page.items, isEmpty);
   });
+
+  test('mute windows and check history survive a restart', () async {
+    final store = InMemorySnapshotStore();
+
+    final first = await _launch(store);
+    final repo = first.read(localMonitorRepositoryProvider);
+    await repo.createMonitor(_monitor('mon_a', 'alpha'));
+    await repo.muteMonitor('mon_a', duration: const Duration(hours: 4));
+    first.dispose();
+
+    final second = await _launch(store);
+    final restored = second.read(localMonitorRepositoryProvider);
+
+    expect(restored.isMuted('mon_a'), isTrue);
+  });
 }

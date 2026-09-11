@@ -10,14 +10,6 @@ abstract class SettingsRepository {
 
   Future<void> revokeSession(String id);
 
-  Future<String> exportJson();
-
-  Future<void> importJson(String json);
-
-  Future<int> cacheSizeBytes();
-
-  Future<void> clearCache();
-
   /// Resets monitors, alerts, incidents, and preferences to a fresh install.
   Future<void> resetAll();
 }

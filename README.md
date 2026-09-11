@@ -2,7 +2,7 @@
 
 Cross-platform uptime monitoring client (iOS & Android) built with Flutter.
 
-The app does **not** run uptime checks on device. It configures monitors, receives push alerts, and visualises historical check data from a Laravel backend.
+The app runs uptime checks **on device**: it performs the HTTP, TCP, DNS and TLS probes itself, stores the results locally, and raises a local notification when a monitor changes state. No server is required.
 
 ## Run (development)
 

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/di/providers.dart';
-import '../../../core/notifications/notification_delivery.dart';
 import '../../../core/notifications/notification_permission_service.dart';
 import '../../../core/theme/uplert_tokens.dart';
 import '../../../l10n/app_localizations.dart';
@@ -73,7 +72,6 @@ class _NotificationsSettingsScreenState
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
     final settingsAsync = ref.watch(settingsProvider);
-    final deliveryMode = ref.watch(notificationDeliveryModeProvider);
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.notifications)),
@@ -88,15 +86,9 @@ class _NotificationsSettingsScreenState
                 title: l10n.notificationDelivery,
                 children: [
                   SettingsNavTile(
-                    icon: deliveryMode == NotificationDeliveryMode.fcm
-                        ? Icons.cloud_outlined
-                        : Icons.notifications_active_outlined,
-                    title: deliveryMode == NotificationDeliveryMode.fcm
-                        ? l10n.notificationDeliveryFcm
-                        : l10n.notificationDeliveryLocal,
-                    subtitle: deliveryMode == NotificationDeliveryMode.fcm
-                        ? l10n.notificationDeliveryFcmSubtitle
-                        : l10n.notificationDeliveryLocalSubtitle,
+                    icon: Icons.notifications_active_outlined,
+                    title: l10n.notificationDeliveryLocal,
+                    subtitle: l10n.notificationDeliveryLocalSubtitle,
                     trailing: const SizedBox.shrink(),
                     onTap: () {},
                   ),
@@ -174,9 +166,7 @@ class _NotificationsSettingsScreenState
               ),
               SizedBox(height: tokens.space3),
               Text(
-                deliveryMode == NotificationDeliveryMode.fcm
-                    ? l10n.testNotificationHintFcm
-                    : l10n.testNotificationHintLocal,
+                l10n.testNotificationHintLocal,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),

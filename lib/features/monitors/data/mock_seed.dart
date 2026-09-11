@@ -46,6 +46,9 @@ class MockSeed {
   late UserSettings settings;
   late List<DeviceToken> sessions;
 
+  /// Per-monitor mute windows, keyed by monitor id.
+  final Map<String, DateTime> mutedUntil = {};
+
   void _build({required int monitorCount}) {
     session = AuthSession(
       user: AuthUser(
@@ -390,6 +393,16 @@ class MockSeed {
       'groups': [for (final group in groups) group.toJson()],
       'settings': settings.toJson(),
       'notificationProfiles': [for (final p in profiles) p.toJson()],
+      // Checks are performed on this device, so their results are real data
+      // worth keeping. Capped per monitor by kMaxStoredChecksPerMonitor.
+      'mutedUntil': {
+        for (final entry in mutedUntil.entries)
+          entry.key: entry.value.toIso8601String(),
+      },
+      'checks': {
+        for (final entry in checksByMonitor.entries)
+          entry.key: [for (final check in entry.value) check.toJson()],
+      },
     };
   }
 
@@ -407,7 +420,6 @@ class MockSeed {
       monitors = restoredMonitors;
       // Generated history belongs to monitors that no longer exist.
       final ids = {for (final monitor in monitors) monitor.id};
-      checksByMonitor.removeWhere((id, _) => !ids.contains(id));
       sslByMonitor.removeWhere((id, _) => !ids.contains(id));
       incidents.removeWhere((i) => !ids.contains(i.monitorId));
       alerts.removeWhere((a) => !ids.contains(a.monitorId));
@@ -416,12 +428,44 @@ class MockSeed {
       );
     }
 
+    final rawMuted = snapshot['mutedUntil'];
+    if (rawMuted is Map) {
+      mutedUntil.clear();
+      for (final entry in rawMuted.entries) {
+        final key = entry.key;
+        final value = entry.value;
+        if (key is! String || value is! String) continue;
+        final parsed = DateTime.tryParse(value);
+        if (parsed != null) mutedUntil[key] = parsed;
+      }
+    }
+
+    final rawChecks = snapshot['checks'];
+    if (rawChecks is Map) {
+      final restoredChecks = <String, List<CheckResult>>{};
+      for (final entry in rawChecks.entries) {
+        final key = entry.key;
+        if (key is! String) continue;
+        final decoded = _decodeList(entry.value, CheckResult.fromJson);
+        if (decoded != null && decoded.isNotEmpty) restoredChecks[key] = decoded;
+      }
+      checksByMonitor
+        ..clear()
+        ..addAll(restoredChecks);
+    }
+
     final restoredGroups = _decodeList(snapshot['groups'], MonitorGroup.fromJson);
     if (restoredGroups != null) groups = restoredGroups;
 
     final restoredProfiles =
         _decodeList(snapshot['notificationProfiles'], NotificationProfile.fromJson);
     if (restoredProfiles != null) profiles = restoredProfiles;
+
+    // Whatever ended up in either section, history for a monitor that is gone
+    // is dead weight.
+    final liveIds = {for (final monitor in monitors) monitor.id};
+    checksByMonitor.removeWhere((id, _) => !liveIds.contains(id));
+    mutedUntil.removeWhere((id, _) => !liveIds.contains(id));
 
     final rawSettings = snapshot['settings'];
     if (rawSettings is Map<String, dynamic>) {
@@ -453,6 +497,7 @@ class MockSeed {
   /// Clears monitors and related history while keeping auth/security defaults.
   void clearAllData({String displayName = 'Administrator'}) {
     monitors.clear();
+    mutedUntil.clear();
     checksByMonitor.clear();
     sslByMonitor.clear();
     incidents.clear();

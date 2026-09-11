@@ -1,6 +1,7 @@
 import 'dart:async';
-import 'dart:math';
 
+import '../../../core/checks/check_applier.dart';
+import '../../../core/checks/check_engine.dart';
 import '../../../core/domain/enums.dart';
 import '../domain/check_result.dart';
 import '../domain/monitor.dart';
@@ -9,8 +10,20 @@ import '../domain/monitor_repository.dart';
 import '../domain/ssl_info.dart';
 import 'mock_seed.dart';
 
+/// Local monitor store.
+///
+/// Checks are real: they are performed against the network by [CheckEngine].
+/// Everything else (list queries, incidents, analytics, SSL details) is still
+/// served from the local seed rather than a backend.
 class MockMonitorRepository implements MonitorRepository {
-  MockMonitorRepository(this._seed, {this.onChanged});
+  MockMonitorRepository(this._seed, {this.onChanged, CheckEngine? checkEngine})
+      : _engine = checkEngine ?? DeviceCheckEngine();
+
+  final CheckEngine _engine;
+
+  /// The status transition produced by the most recent [checkNow].
+  MonitorStatusUpdate? _lastUpdate;
+  MonitorStatusUpdate? get lastUpdate => _lastUpdate;
 
   /// Called after anything the user owns changes, so it can be saved to disk.
   final Future<void> Function()? onChanged;
@@ -19,7 +32,7 @@ class MockMonitorRepository implements MonitorRepository {
 
   final MockSeed _seed;
   final _statusController = StreamController<List<Monitor>>.broadcast();
-  final _mutedUntil = <String, DateTime>{};
+  Map<String, DateTime> get _mutedUntil => _seed.mutedUntil;
 
   @override
   Future<DashboardSummary> getDashboardSummary({String range = '24h'}) async {
@@ -180,48 +193,59 @@ class MockMonitorRepository implements MonitorRepository {
   @override
   Future<void> muteMonitor(String id, {required Duration duration}) async {
     _mutedUntil[id] = DateTime.now().toUtc().add(duration);
+    await _persist();
+  }
+
+  /// Monitors whose next check is due at [at]. Paused monitors are skipped.
+  List<Monitor> dueMonitors(DateTime at) {
+    return [
+      for (final monitor in _seed.monitors)
+        if (!monitor.isPaused &&
+            (monitor.nextCheckAt == null || !monitor.nextCheckAt!.isAfter(at)))
+          monitor,
+    ];
+  }
+
+  /// The most recent stored result for [id], if any.
+  CheckResult? latestCheck(String id) {
+    final history = _seed.checksByMonitor[id];
+    return (history == null || history.isEmpty) ? null : history.first;
+  }
+
+  /// Whether alerts for [id] are currently suppressed.
+  bool isMuted(String id, {DateTime? at}) {
+    final until = _mutedUntil[id];
+    if (until == null) return false;
+    return (at ?? DateTime.now().toUtc()).isBefore(until);
   }
 
   @override
   Future<CheckResult> checkNow(String id) async {
-    await Future<void>.delayed(const Duration(milliseconds: 400));
-    final i = _seed.monitors.indexWhere((m) => m.id == id);
-    final monitor = _seed.monitors[i];
-    final result = CheckResult(
-      id: 'chk_now_${DateTime.now().millisecondsSinceEpoch}',
-      monitorId: id,
-      timestamp: DateTime.now().toUtc(),
-      isUp: monitor.currentStatus != MonitorStatus.down,
-      statusCode: monitor.currentStatus == MonitorStatus.down ? 503 : 200,
-      responseTimeMs: monitor.lastResponseTimeMs ?? 120,
-      region: 'eu-west-1',
-      isDegraded: monitor.currentStatus == MonitorStatus.degraded,
-    );
-    _seed.checksByMonitor.putIfAbsent(id, () => []).insert(0, result);
-    _seed.monitors[i] = monitor.copyWith(
-      lastCheckedAt: result.timestamp,
-      updatedAt: result.timestamp,
-    );
+    final index = _seed.monitors.indexWhere((m) => m.id == id);
+    if (index < 0) throw StateError('Unknown monitor: $id');
+
+    final monitor = _seed.monitors[index];
+    final result = await _engine.run(monitor);
+
+    final history = _seed.checksByMonitor.putIfAbsent(id, () => [])
+      ..insert(0, result);
+    if (history.length > kMaxStoredChecksPerMonitor) {
+      history.removeRange(kMaxStoredChecksPerMonitor, history.length);
+    }
+
+    final update = applyCheckResult(monitor, result, history);
+    _seed.monitors[index] = update.monitor;
+    _lastUpdate = update;
+
     _emit();
+    await _persist();
     return result;
   }
 
   @override
   Future<CheckResult> testCheckDraft(Monitor draft) async {
-    await Future<void>.delayed(const Duration(milliseconds: 500));
-    final responseMs = 80 + Random(42).nextInt(220);
-    return CheckResult(
-      id: 'chk_test_${DateTime.now().millisecondsSinceEpoch}',
-      monitorId: draft.id,
-      timestamp: DateTime.now().toUtc(),
-      isUp: true,
-      statusCode: draft.expectedStatusCodes.isNotEmpty
-          ? draft.expectedStatusCodes.first
-          : 200,
-      responseTimeMs: responseMs,
-      region: 'eu-west-1',
-      isDegraded: responseMs > (draft.degradedThresholdMs ?? 99999),
-    );
+    // One attempt only: the user is waiting on this answer.
+    return _engine.run(draft, retries: 0);
   }
 
   @override

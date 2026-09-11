@@ -17,17 +17,44 @@ class UplertApp extends ConsumerStatefulWidget {
   ConsumerState<UplertApp> createState() => _UplertAppState();
 }
 
-class _UplertAppState extends ConsumerState<UplertApp> {
+class _UplertAppState extends ConsumerState<UplertApp>
+    with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final bootstrap = ref.read(notificationBootstrapProvider);
       final router = ref.read(appRouterProvider);
       bootstrap.attachRouter(router);
       await bootstrap.initialize();
       await bootstrap.requestPermissionsIfNeeded();
+      ref.read(checkSchedulerProvider).start();
+
+      final settings = await ref.read(settingsRepositoryProvider).getSettings();
+      await ref.read(screenSecurityServiceProvider).apply(
+            blockScreenshots: settings.blockScreenshotsAndroid,
+            obscureAppSwitcher: settings.obscureAppSwitcher,
+          );
     });
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Timers do not fire once the app is backgrounded, so stop cleanly and
+    // pick the due monitors back up on resume.
+    final scheduler = ref.read(checkSchedulerProvider);
+    if (state == AppLifecycleState.resumed) {
+      scheduler.start();
+    } else if (state == AppLifecycleState.paused) {
+      scheduler.stop();
+    }
   }
 
   @override

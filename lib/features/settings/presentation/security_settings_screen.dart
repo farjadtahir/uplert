@@ -46,6 +46,10 @@ class _SecuritySettingsScreenState extends ConsumerState<SecuritySettingsScreen>
 
   Future<void> _updateSettings(UserSettings settings) async {
     await ref.read(settingsRepositoryProvider).updateSettings(settings);
+    await ref.read(screenSecurityServiceProvider).apply(
+          blockScreenshots: settings.blockScreenshotsAndroid,
+          obscureAppSwitcher: settings.obscureAppSwitcher,
+        );
     ref.invalidate(settingsProvider);
   }
 
