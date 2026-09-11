@@ -958,6 +958,30 @@ abstract class AppLocalizations {
   /// **'Advanced'**
   String get formStepAdvanced;
 
+  /// No description provided for @formSectionTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'What to monitor'**
+  String get formSectionTarget;
+
+  /// No description provided for @formSectionTargetHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Give it a name and the address to check.'**
+  String get formSectionTargetHint;
+
+  /// No description provided for @formSectionOrganisation.
+  ///
+  /// In en, this message translates to:
+  /// **'Organisation'**
+  String get formSectionOrganisation;
+
+  /// No description provided for @formStepCounter.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {current} of {total}'**
+  String formStepCounter(int current, int total);
+
   /// No description provided for @monitorName.
   ///
   /// In en, this message translates to:

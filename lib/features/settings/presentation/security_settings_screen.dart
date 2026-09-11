@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
 import '../../../core/di/providers.dart';
 import '../../../core/routing/routes.dart';
@@ -12,15 +11,10 @@ import '../../../core/security/passcode_service.dart';
 import '../../../core/theme/uplert_tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/presentation/auth_controller.dart';
-import '../domain/device_token.dart';
 import '../domain/user_settings.dart';
 import 'settings_screen.dart';
 import 'widgets/auto_lock_picker.dart';
 import 'widgets/settings_widgets.dart';
-
-final sessionsProvider = FutureProvider.autoDispose<List<DeviceToken>>((ref) {
-  return ref.watch(settingsRepositoryProvider).listSessions();
-});
 
 class SecuritySettingsScreen extends ConsumerStatefulWidget {
   const SecuritySettingsScreen({super.key});
@@ -83,7 +77,6 @@ class _SecuritySettingsScreenState extends ConsumerState<SecuritySettingsScreen>
     final tokens = context.tokens;
     final settingsAsync = ref.watch(settingsProvider);
     final auth = ref.watch(authControllerProvider);
-    final sessionsAsync = ref.watch(sessionsProvider);
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.security)),
@@ -182,47 +175,6 @@ class _SecuritySettingsScreenState extends ConsumerState<SecuritySettingsScreen>
                 ],
               ),
               SizedBox(height: tokens.space5),
-              sessionsAsync.when(
-                loading: () => const SizedBox.shrink(),
-                error: (_, _) => const SizedBox.shrink(),
-                data: (sessions) {
-                  if (sessions.isEmpty) return const SizedBox.shrink();
-                  return SettingsSectionCard(
-                    title: l10n.activeSessions,
-                    children: [
-                      for (final session in sessions)
-                        SettingsNavTile(
-                          icon: Icons.devices,
-                          title: session.deviceName ?? session.platform,
-                          subtitle: DateFormat.yMMMd().add_Hm().format(
-                                session.registeredAt.toLocal(),
-                              ),
-                          trailing: IconButton(
-                            icon: const Icon(Icons.close),
-                            onPressed: () async {
-                              await ref
-                                  .read(settingsRepositoryProvider)
-                                  .revokeSession(session.id);
-                              ref.invalidate(sessionsProvider);
-                            },
-                          ),
-                        ),
-                      SettingsNavTile(
-                        icon: Icons.logout,
-                        title: l10n.signOutEverywhere,
-                        subtitle: l10n.signOutEverywhereSubtitle,
-                        onTap: () async {
-                          await ref
-                              .read(authRepositoryProvider)
-                              .signOut(everywhere: true);
-                          ref.invalidate(sessionsProvider);
-                          await ref.read(authControllerProvider).signOut();
-                        },
-                      ),
-                    ],
-                  );
-                },
-              ),
               SizedBox(height: tokens.space5),
               OutlinedButton.icon(
                 onPressed: _confirmSignOut,

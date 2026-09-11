@@ -212,27 +212,11 @@ class SettingsScreen extends ConsumerWidget {
                       onTap: () => context.push(Routes.securitySettings),
                     ),
                     SettingsNavTile(
-                      icon: Icons.sync_outlined,
-                      title: l10n.dataAndSync,
-                      subtitle: l10n.refreshInterval(
-                        settings.foregroundRefreshSeconds,
-                      ),
-                      trailing: SettingsSoonBadge(label: l10n.comingSoon),
-                      onTap: () {},
-                    ),
-                    SettingsNavTile(
                       icon: Icons.delete_forever_outlined,
                       title: l10n.clearAllData,
                       subtitle: l10n.clearAllDataSubtitle,
                       iconColor: theme.colorScheme.error,
                       onTap: () => _confirmClearAll(context, ref, l10n),
-                    ),
-                    SettingsNavTile(
-                      icon: Icons.hub_outlined,
-                      title: l10n.integrations,
-                      subtitle: l10n.comingInLaterPhase,
-                      trailing: SettingsSoonBadge(label: l10n.comingSoon),
-                      onTap: () {},
                     ),
                   ],
                 ),

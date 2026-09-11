@@ -290,6 +290,20 @@
   "formStepSchedule": "Schedule",
   "formStepAlerting": "Alerting",
   "formStepAdvanced": "Advanced",
+  "formSectionTarget": "What to monitor",
+  "formSectionTargetHint": "Give it a name and the address to check.",
+  "formSectionOrganisation": "Organisation",
+  "formStepCounter": "Step {current} of {total}",
+  "@formStepCounter": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "monitorName": "Name",
   "monitorUrl": "URL",
   "monitorUrlHint": "example.com or https://example.com",

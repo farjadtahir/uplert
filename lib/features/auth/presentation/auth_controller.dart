@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/di/providers.dart';
+import '../../../core/security/biometric_service.dart';
 import '../../../core/security/passcode_service.dart';
 import '../data/mock_auth_repository.dart';
 import '../domain/auth_session.dart';
@@ -122,13 +123,22 @@ class AuthController extends ChangeNotifier {
     notifyListeners();
 
     final settings = await _ref.read(settingsRepositoryProvider).getSettings();
-    if (!settings.biometricUnlockEnabled) return false;
+    if (!settings.biometricUnlockEnabled) {
+      _error = 'Turn on biometric unlock in Settings to use it here.';
+      notifyListeners();
+      return false;
+    }
 
     final biometric = _ref.read(biometricServiceProvider);
-    final ok = await biometric.authenticate(
-      reason: 'Unlock Uplert',
-    );
-    if (!ok) return false;
+    final result = await biometric.authenticate(reason: 'Unlock Uplert');
+    if (!result.isSuccess) {
+      // A dismissed prompt is not a failure worth shouting about.
+      if (result.outcome != BiometricOutcome.cancelled) {
+        _error = result.message;
+        notifyListeners();
+      }
+      return false;
+    }
 
     try {
       _session = await _ref.read(authRepositoryProvider).unlockWithBiometrics();

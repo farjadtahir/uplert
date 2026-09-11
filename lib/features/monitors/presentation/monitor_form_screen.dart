@@ -227,29 +227,11 @@ class _MonitorFormScreenState extends ConsumerState<MonitorFormScreen> {
         ),
         body: Column(
           children: [
-            Padding(
-              padding: EdgeInsets.fromLTRB(
-                tokens.space4,
-                tokens.space2,
-                tokens.space4,
-                tokens.space3,
-              ),
-              child: Row(
-                children: [
-                  for (var i = 0; i < stepLabels.length; i++) ...[
-                    Expanded(
-                      child: _StepIndicator(
-                        label: stepLabels[i],
-                        index: i,
-                        current: form.step,
-                        onTap: () => controller.setStep(i),
-                      ),
-                    ),
-                    if (i < stepLabels.length - 1)
-                      SizedBox(width: tokens.space1),
-                  ],
-                ],
-              ),
+            _FormProgress(
+              step: form.step,
+              labels: stepLabels,
+              onStepTapped: controller.setStep,
+              l10n: l10n,
             ),
             Expanded(
               child: SingleChildScrollView(
@@ -321,57 +303,144 @@ class _MonitorFormScreenState extends ConsumerState<MonitorFormScreen> {
   }
 }
 
-class _StepIndicator extends StatelessWidget {
-  const _StepIndicator({
-    required this.label,
-    required this.index,
-    required this.current,
-    required this.onTap,
+/// Progress across the wizard's steps.
+///
+/// A named counter plus a segmented rail, rather than four labelled circles:
+/// the step names no longer have to share the width, so nothing truncates.
+class _FormProgress extends StatelessWidget {
+  const _FormProgress({
+    required this.step,
+    required this.labels,
+    required this.onStepTapped,
+    required this.l10n,
   });
 
-  final String label;
-  final int index;
-  final int current;
-  final VoidCallback onTap;
+  final int step;
+  final List<String> labels;
+  final ValueChanged<int> onStepTapped;
+  final AppLocalizations l10n;
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.tokens;
     final theme = Theme.of(context);
-    final active = index == current;
-    final done = index < current;
 
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(context.tokens.radiusSm),
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        tokens.space4,
+        tokens.space2,
+        tokens.space4,
+        tokens.space4,
+      ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CircleAvatar(
-            radius: 14,
-            backgroundColor: active || done
-                ? theme.colorScheme.primary
-                : theme.colorScheme.surfaceContainerHighest,
-            child: Text(
-              '${index + 1}',
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: active || done
-                    ? theme.colorScheme.onPrimary
-                    : theme.colorScheme.onSurfaceVariant,
-                fontWeight: FontWeight.w700,
+          Row(
+            children: [
+              Text(
+                l10n.formStepCounter(step + 1, labels.length),
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 0.4,
+                ),
+              ),
+              SizedBox(width: tokens.space2),
+              Expanded(
+                child: Text(
+                  labels[step],
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: tokens.space2),
+          Row(
+            children: [
+              for (var i = 0; i < labels.length; i++) ...[
+                Expanded(
+                  child: Semantics(
+                    button: true,
+                    label: labels[i],
+                    child: InkWell(
+                      onTap: () => onStepTapped(i),
+                      borderRadius: BorderRadius.circular(tokens.radiusSm),
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(vertical: tokens.space1),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 180),
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: i <= step
+                                ? theme.colorScheme.primary
+                                : theme.colorScheme.surfaceContainerHighest,
+                            borderRadius: BorderRadius.circular(2),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                if (i < labels.length - 1) SizedBox(width: tokens.space1),
+              ],
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Groups related fields under a heading, matching the Settings screen's cards.
+class _FormSection extends StatelessWidget {
+  const _FormSection({
+    required this.title,
+    required this.children,
+    this.description,
+  });
+
+  final String title;
+  final String? description;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final theme = Theme.of(context);
+
+    return Container(
+      width: double.infinity,
+      margin: EdgeInsets.only(bottom: tokens.space4),
+      padding: EdgeInsets.all(tokens.space4),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(tokens.radiusMd),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: theme.textTheme.labelLarge?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          if (description != null) ...[
+            SizedBox(height: tokens.space1),
+            Text(
+              description!,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.labelSmall?.copyWith(
-              fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-              color: active
-                  ? theme.colorScheme.primary
-                  : theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
+          ],
+          SizedBox(height: tokens.space4),
+          for (var i = 0; i < children.length; i++) ...[
+            if (i > 0) SizedBox(height: tokens.space3),
+            children[i],
+          ],
         ],
       ),
     );
@@ -415,110 +484,120 @@ class _BasicsStep extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        TextFormField(
-          controller: nameController,
-          decoration: InputDecoration(
-            labelText: l10n.monitorName,
-            errorText: errorText(l10n, form.fieldErrors, 'name'),
-          ),
-          onChanged: controller.updateName,
-        ),
-        const SizedBox(height: 12),
-        TextFormField(
-          controller: urlController,
-          decoration: InputDecoration(
-            labelText: l10n.monitorUrl,
-            hintText: l10n.monitorUrlHint,
-            errorText: errorText(l10n, form.fieldErrors, 'url'),
-          ),
-          keyboardType: TextInputType.url,
-          autocorrect: false,
-          onChanged: controller.updateUrl,
-        ),
-        const SizedBox(height: 16),
-        Text(l10n.monitorType, style: Theme.of(context).textTheme.labelLarge),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: MonitorType.values.map((type) {
-            return ChoiceChip(
-              label: Text(_typeLabel(l10n, type)),
-              selected: monitor.monitorType == type,
-              onSelected: (_) => controller.updateMonitorType(type),
-            );
-          }).toList(),
-        ),
-        if (showHttp) ...[
-          const SizedBox(height: 16),
-          DropdownButtonFormField<HttpMethod>(
-            initialValue: monitor.httpMethod,
-            decoration: InputDecoration(labelText: l10n.httpMethod),
-            items: HttpMethod.values
-                .map(
-                  (m) => DropdownMenuItem(
-                    value: m,
-                    child: Text(m.name.toUpperCase()),
-                  ),
-                )
-                .toList(),
-            onChanged: (v) {
-              if (v != null) controller.updateHttpMethod(v);
-            },
-          ),
-        ],
-        if (monitor.monitorType == MonitorType.keyword) ...[
-          const SizedBox(height: 12),
-          TextFormField(
-            controller: keywordController,
-            decoration: InputDecoration(
-              labelText: l10n.keywordMustContain,
-              errorText:
-                  errorText(l10n, form.fieldErrors, 'keywordMustContain'),
+        _FormSection(
+          title: l10n.formSectionTarget,
+          description: l10n.formSectionTargetHint,
+          children: [
+            TextFormField(
+              controller: nameController,
+              textInputAction: TextInputAction.next,
+              decoration: InputDecoration(
+                labelText: l10n.monitorName,
+                prefixIcon: const Icon(Icons.label_outline),
+                errorText: errorText(l10n, form.fieldErrors, 'name'),
+              ),
+              onChanged: controller.updateName,
             ),
-            onChanged: controller.updateKeywordMustContain,
-          ),
-          const SizedBox(height: 12),
-          TextFormField(
-            controller: keywordNotController,
-            decoration: InputDecoration(labelText: l10n.keywordMustNotContain),
-            onChanged: controller.updateKeywordMustNotContain,
-          ),
-        ],
-        const SizedBox(height: 16),
-        groupsAsync.when(
-          loading: () => const SizedBox.shrink(),
-          error: (_, _) => const SizedBox.shrink(),
-          data: (groups) {
-            if (groups.isEmpty) return const SizedBox.shrink();
-            return DropdownButtonFormField<String?>(
-              initialValue: monitor.groupId,
-              decoration: InputDecoration(labelText: l10n.monitorGroup),
-              items: [
-                DropdownMenuItem(value: null, child: Text(l10n.filterAll)),
-                ...groups.map(
-                  (g) => DropdownMenuItem(value: g.id, child: Text(g.name)),
+            TextFormField(
+              controller: urlController,
+              decoration: InputDecoration(
+                labelText: l10n.monitorUrl,
+                hintText: l10n.monitorUrlHint,
+                prefixIcon: const Icon(Icons.link),
+                errorText: errorText(l10n, form.fieldErrors, 'url'),
+              ),
+              keyboardType: TextInputType.url,
+              autocorrect: false,
+              onChanged: controller.updateUrl,
+            ),
+          ],
+        ),
+        _FormSection(
+          title: l10n.monitorType,
+          children: [
+            Wrap(
+              spacing: context.tokens.space2,
+              runSpacing: context.tokens.space2,
+              children: MonitorType.values.map((type) {
+                return ChoiceChip(
+                  label: Text(_typeLabel(l10n, type)),
+                  selected: monitor.monitorType == type,
+                  showCheckmark: false,
+                  onSelected: (_) => controller.updateMonitorType(type),
+                );
+              }).toList(),
+            ),
+            if (showHttp)
+              DropdownButtonFormField<HttpMethod>(
+                initialValue: monitor.httpMethod,
+                decoration: InputDecoration(labelText: l10n.httpMethod),
+                items: HttpMethod.values
+                    .map(
+                      (m) => DropdownMenuItem(
+                        value: m,
+                        child: Text(m.name.toUpperCase()),
+                      ),
+                    )
+                    .toList(),
+                onChanged: (v) {
+                  if (v != null) controller.updateHttpMethod(v);
+                },
+              ),
+            if (monitor.monitorType == MonitorType.keyword) ...[
+              TextFormField(
+                controller: keywordController,
+                decoration: InputDecoration(
+                  labelText: l10n.keywordMustContain,
+                  errorText:
+                      errorText(l10n, form.fieldErrors, 'keywordMustContain'),
                 ),
-              ],
-              onChanged: controller.updateGroupId,
-            );
-          },
+                onChanged: controller.updateKeywordMustContain,
+              ),
+              TextFormField(
+                controller: keywordNotController,
+                decoration:
+                    InputDecoration(labelText: l10n.keywordMustNotContain),
+                onChanged: controller.updateKeywordMustNotContain,
+              ),
+            ],
+          ],
         ),
-        const SizedBox(height: 12),
-        TextFormField(
-          controller: tagsController,
-          decoration: InputDecoration(
-            labelText: l10n.monitorTags,
-            hintText: l10n.monitorTagsHint,
-          ),
-          onChanged: controller.updateTagsInput,
-        ),
-        const SizedBox(height: 12),
-        TextFormField(
-          controller: notesController,
-          decoration: InputDecoration(labelText: l10n.monitorNotes),
-          maxLines: 3,
-          onChanged: controller.updateNotes,
+        _FormSection(
+          title: l10n.formSectionOrganisation,
+          children: [
+            groupsAsync.when(
+              loading: () => const SizedBox.shrink(),
+              error: (_, _) => const SizedBox.shrink(),
+              data: (groups) {
+                if (groups.isEmpty) return const SizedBox.shrink();
+                return DropdownButtonFormField<String?>(
+                  initialValue: monitor.groupId,
+                  decoration: InputDecoration(labelText: l10n.monitorGroup),
+                  items: [
+                    DropdownMenuItem(value: null, child: Text(l10n.filterAll)),
+                    ...groups.map(
+                      (g) => DropdownMenuItem(value: g.id, child: Text(g.name)),
+                    ),
+                  ],
+                  onChanged: controller.updateGroupId,
+                );
+              },
+            ),
+            TextFormField(
+              controller: tagsController,
+              decoration: InputDecoration(
+                labelText: l10n.monitorTags,
+                hintText: l10n.monitorTagsHint,
+              ),
+              onChanged: controller.updateTagsInput,
+            ),
+            TextFormField(
+              controller: notesController,
+              decoration: InputDecoration(labelText: l10n.monitorNotes),
+              maxLines: 3,
+              onChanged: controller.updateNotes,
+            ),
+          ],
         ),
       ],
     );
@@ -553,83 +632,83 @@ class _ScheduleStep extends StatelessWidget {
   Widget build(BuildContext context) {
     final monitor = form.monitor;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return _FormSection(
+      title: l10n.formStepSchedule,
       children: [
-        Text(l10n.checkInterval, style: Theme.of(context).textTheme.labelLarge),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: kAllowedCheckIntervals.map((seconds) {
-            return ChoiceChip(
-              label: Text(intervalLabel(seconds)),
-              selected: monitor.checkIntervalSeconds == seconds,
-              onSelected: (_) => controller.updateCheckInterval(seconds),
-            );
-          }).toList(),
-        ),
-        if (form.fieldErrors.containsKey('checkIntervalSeconds'))
-          Padding(
-            padding: const EdgeInsets.only(top: 4),
-            child: Text(
-              errorText(l10n, form.fieldErrors, 'checkIntervalSeconds')!,
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            Text(l10n.checkInterval, style: Theme.of(context).textTheme.labelLarge),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: kAllowedCheckIntervals.map((seconds) {
+                return ChoiceChip(
+                  label: Text(intervalLabel(seconds)),
+                  selected: monitor.checkIntervalSeconds == seconds,
+                  onSelected: (_) => controller.updateCheckInterval(seconds),
+                );
+              }).toList(),
             ),
-          ),
-        const SizedBox(height: 16),
-        TextFormField(
-          initialValue: monitor.timeoutSeconds.toString(),
-          decoration: InputDecoration(
-            labelText: l10n.timeoutSeconds,
-            errorText: errorText(l10n, form.fieldErrors, 'timeoutSeconds'),
-          ),
-          keyboardType: TextInputType.number,
-          onChanged: (v) {
-            final n = int.tryParse(v);
-            if (n != null) controller.updateTimeout(n);
-          },
-        ),
-        const SizedBox(height: 12),
-        TextFormField(
-          initialValue: monitor.retriesBeforeDown.toString(),
-          decoration: InputDecoration(
-            labelText: l10n.retriesBeforeDown,
-            errorText: errorText(l10n, form.fieldErrors, 'retriesBeforeDown'),
-          ),
-          keyboardType: TextInputType.number,
-          onChanged: (v) {
-            final n = int.tryParse(v);
-            if (n != null) controller.updateRetries(n);
-          },
-        ),
-        const SizedBox(height: 16),
-        SettingsSectionCard(
-          title: l10n.formStepSchedule,
-          children: [
-            SettingsSwitchTile(
-              icon: Icons.redo,
-              title: l10n.followRedirects,
-              subtitle: l10n.followRedirectsSubtitle,
-              value: monitor.followRedirects,
-              onChanged: controller.updateFollowRedirects,
+            if (form.fieldErrors.containsKey('checkIntervalSeconds'))
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  errorText(l10n, form.fieldErrors, 'checkIntervalSeconds')!,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              ),
+            const SizedBox(height: 16),
+            TextFormField(
+              initialValue: monitor.timeoutSeconds.toString(),
+              decoration: InputDecoration(
+                labelText: l10n.timeoutSeconds,
+                errorText: errorText(l10n, form.fieldErrors, 'timeoutSeconds'),
+              ),
+              keyboardType: TextInputType.number,
+              onChanged: (v) {
+                final n = int.tryParse(v);
+                if (n != null) controller.updateTimeout(n);
+              },
             ),
-            SettingsSwitchTile(
-              icon: Icons.verified_user_outlined,
-              title: l10n.verifySsl,
-              subtitle: l10n.verifySslSubtitle,
-              value: monitor.verifySsl,
-              onChanged: controller.updateVerifySsl,
+            const SizedBox(height: 12),
+            TextFormField(
+              initialValue: monitor.retriesBeforeDown.toString(),
+              decoration: InputDecoration(
+                labelText: l10n.retriesBeforeDown,
+                errorText: errorText(l10n, form.fieldErrors, 'retriesBeforeDown'),
+              ),
+              keyboardType: TextInputType.number,
+              onChanged: (v) {
+                final n = int.tryParse(v);
+                if (n != null) controller.updateRetries(n);
+              },
             ),
-            SettingsSwitchTile(
-              icon: Icons.pause_circle_outline,
-              title: l10n.statusPaused,
-              subtitle: l10n.startPausedSubtitle,
-              value: monitor.isPaused,
-              onChanged: controller.updatePaused,
+            const SizedBox(height: 16),
+            SettingsSectionCard(
+              title: l10n.formStepSchedule,
+              children: [
+                SettingsSwitchTile(
+                  icon: Icons.redo,
+                  title: l10n.followRedirects,
+                  subtitle: l10n.followRedirectsSubtitle,
+                  value: monitor.followRedirects,
+                  onChanged: controller.updateFollowRedirects,
+                ),
+                SettingsSwitchTile(
+                  icon: Icons.verified_user_outlined,
+                  title: l10n.verifySsl,
+                  subtitle: l10n.verifySslSubtitle,
+                  value: monitor.verifySsl,
+                  onChanged: controller.updateVerifySsl,
+                ),
+                SettingsSwitchTile(
+                  icon: Icons.pause_circle_outline,
+                  title: l10n.statusPaused,
+                  subtitle: l10n.startPausedSubtitle,
+                  value: monitor.isPaused,
+                  onChanged: controller.updatePaused,
+                ),
+              ],
             ),
-          ],
-        ),
       ],
     );
   }
@@ -654,54 +733,54 @@ class _AlertingStep extends StatelessWidget {
   Widget build(BuildContext context) {
     final monitor = form.monitor;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return _FormSection(
+      title: l10n.formStepAlerting,
       children: [
-        Text(l10n.priority, style: Theme.of(context).textTheme.labelLarge),
-        const SizedBox(height: 8),
-        SegmentedButton<MonitorPriority>(
-          segments: MonitorPriority.values
-              .map(
-                (p) => ButtonSegment(
-                  value: p,
-                  label: Text(_priorityLabel(l10n, p)),
+            Text(l10n.priority, style: Theme.of(context).textTheme.labelLarge),
+            const SizedBox(height: 8),
+            SegmentedButton<MonitorPriority>(
+              segments: MonitorPriority.values
+                  .map(
+                    (p) => ButtonSegment(
+                      value: p,
+                      label: Text(_priorityLabel(l10n, p)),
+                    ),
+                  )
+                  .toList(),
+              selected: {monitor.priority},
+              onSelectionChanged: (s) => controller.updatePriority(s.first),
+            ),
+            const SizedBox(height: 16),
+            SettingsSectionCard(
+              title: l10n.formStepAlerting,
+              children: [
+                SettingsSwitchTile(
+                  icon: Icons.nightlight_outlined,
+                  title: l10n.bypassQuietHours,
+                  subtitle: l10n.bypassQuietHoursSubtitle,
+                  value: monitor.bypassQuietHours,
+                  onChanged: controller.updateBypassQuietHours,
                 ),
-              )
-              .toList(),
-          selected: {monitor.priority},
-          onSelectionChanged: (s) => controller.updatePriority(s.first),
-        ),
-        const SizedBox(height: 16),
-        SettingsSectionCard(
-          title: l10n.formStepAlerting,
-          children: [
-            SettingsSwitchTile(
-              icon: Icons.nightlight_outlined,
-              title: l10n.bypassQuietHours,
-              subtitle: l10n.bypassQuietHoursSubtitle,
-              value: monitor.bypassQuietHours,
-              onChanged: controller.updateBypassQuietHours,
+                SettingsSwitchTile(
+                  icon: Icons.notifications_active_outlined,
+                  title: l10n.repeatUntilAcknowledged,
+                  subtitle: l10n.repeatUntilAcknowledgedSubtitle,
+                  value: monitor.repeatUntilAcknowledged,
+                  onChanged: controller.updateRepeatUntilAcknowledged,
+                ),
+              ],
             ),
-            SettingsSwitchTile(
-              icon: Icons.notifications_active_outlined,
-              title: l10n.repeatUntilAcknowledged,
-              subtitle: l10n.repeatUntilAcknowledgedSubtitle,
-              value: monitor.repeatUntilAcknowledged,
-              onChanged: controller.updateRepeatUntilAcknowledged,
+            const SizedBox(height: 12),
+            TextFormField(
+              controller: degradedController,
+              decoration: InputDecoration(
+                labelText: l10n.degradedThresholdMs,
+                hintText: l10n.degradedThresholdHint,
+                errorText: errorText(l10n, form.fieldErrors, 'degradedThresholdMs'),
+              ),
+              keyboardType: TextInputType.number,
+              onChanged: controller.updateDegradedThreshold,
             ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        TextFormField(
-          controller: degradedController,
-          decoration: InputDecoration(
-            labelText: l10n.degradedThresholdMs,
-            hintText: l10n.degradedThresholdHint,
-            errorText: errorText(l10n, form.fieldErrors, 'degradedThresholdMs'),
-          ),
-          keyboardType: TextInputType.number,
-          onChanged: controller.updateDegradedThreshold,
-        ),
       ],
     );
   }
@@ -734,45 +813,45 @@ class _AdvancedStep extends StatelessWidget {
   Widget build(BuildContext context) {
     final monitor = form.monitor;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return _FormSection(
+      title: l10n.formStepAdvanced,
       children: [
-        TextFormField(
-          controller: statusCodesController,
-          decoration: InputDecoration(
-            labelText: l10n.expectedStatusCodes,
-            hintText: '200, 201, 204',
-            errorText: errorText(l10n, form.fieldErrors, 'expectedStatusCodes'),
-          ),
-          onChanged: controller.updateStatusCodesInput,
-        ),
-        const SizedBox(height: 16),
-        TextFormField(
-          initialValue: monitor.sslExpiryWarningDays.toString(),
-          decoration: InputDecoration(
-            labelText: l10n.sslExpiryWarningDays,
-            errorText: errorText(l10n, form.fieldErrors, 'sslExpiryWarningDays'),
-          ),
-          keyboardType: TextInputType.number,
-          onChanged: (v) {
-            final n = int.tryParse(v);
-            if (n != null) controller.updateSslWarningDays(n);
-          },
-        ),
-        const SizedBox(height: 12),
-        TextFormField(
-          initialValue: monitor.domainExpiryWarningDays.toString(),
-          decoration: InputDecoration(
-            labelText: l10n.domainExpiryWarningDays,
-            errorText:
-                errorText(l10n, form.fieldErrors, 'domainExpiryWarningDays'),
-          ),
-          keyboardType: TextInputType.number,
-          onChanged: (v) {
-            final n = int.tryParse(v);
-            if (n != null) controller.updateDomainWarningDays(n);
-          },
-        ),
+            TextFormField(
+              controller: statusCodesController,
+              decoration: InputDecoration(
+                labelText: l10n.expectedStatusCodes,
+                hintText: '200, 201, 204',
+                errorText: errorText(l10n, form.fieldErrors, 'expectedStatusCodes'),
+              ),
+              onChanged: controller.updateStatusCodesInput,
+            ),
+            const SizedBox(height: 16),
+            TextFormField(
+              initialValue: monitor.sslExpiryWarningDays.toString(),
+              decoration: InputDecoration(
+                labelText: l10n.sslExpiryWarningDays,
+                errorText: errorText(l10n, form.fieldErrors, 'sslExpiryWarningDays'),
+              ),
+              keyboardType: TextInputType.number,
+              onChanged: (v) {
+                final n = int.tryParse(v);
+                if (n != null) controller.updateSslWarningDays(n);
+              },
+            ),
+            const SizedBox(height: 12),
+            TextFormField(
+              initialValue: monitor.domainExpiryWarningDays.toString(),
+              decoration: InputDecoration(
+                labelText: l10n.domainExpiryWarningDays,
+                errorText:
+                    errorText(l10n, form.fieldErrors, 'domainExpiryWarningDays'),
+              ),
+              keyboardType: TextInputType.number,
+              onChanged: (v) {
+                final n = int.tryParse(v);
+                if (n != null) controller.updateDomainWarningDays(n);
+              },
+            ),
       ],
     );
   }
@@ -832,35 +911,59 @@ class _FormNavBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
 
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: EdgeInsets.all(tokens.space4),
-        child: Row(
-          children: [
-            if (onBack != null)
-              OutlinedButton(onPressed: onBack, child: Text(l10n.back))
-            else
-              const SizedBox.shrink(),
-            const Spacer(),
-            OutlinedButton(
-              onPressed: isTesting ? null : onTest,
-              child: isTesting
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : Text(l10n.testCheck),
-            ),
-            SizedBox(width: tokens.space2),
-            FilledButton(
-              onPressed: onNext,
-              child: Text(step < 3 ? l10n.continueLabel : l10n.save),
-            ),
-          ],
+    return Container(
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surface,
+        border: Border(
+          top: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+        ),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: EdgeInsets.all(tokens.space4),
+          child: Row(
+            children: [
+              // One primary action. Back and Test stay quiet so the button
+              // that moves the form forward is never in competition.
+              if (onBack != null)
+                TextButton(onPressed: onBack, child: Text(l10n.back)),
+              const Spacer(),
+              // Both labels shrink before the row can overflow: "Test check"
+              // plus "Continue" is a tight fit on a narrow phone.
+              Flexible(
+                child: TextButton.icon(
+                  onPressed: isTesting ? null : onTest,
+                  icon: isTesting
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.play_arrow_rounded, size: 18),
+                  label: Text(
+                    l10n.testCheck,
+                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ),
+              SizedBox(width: tokens.space2),
+              Flexible(
+                child: FilledButton(
+                  onPressed: onNext,
+                  child: Text(
+                    step < 3 ? l10n.continueLabel : l10n.save,
+                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
+
 }

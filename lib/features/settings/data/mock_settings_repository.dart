@@ -1,5 +1,4 @@
 import '../../monitors/data/mock_seed.dart';
-import '../domain/device_token.dart';
 import '../domain/settings_repository.dart';
 import '../domain/user_settings.dart';
 
@@ -24,15 +23,6 @@ class MockSettingsRepository implements SettingsRepository {
     _settings = settings;
     await onChanged?.call();
     return _settings;
-  }
-
-  @override
-  Future<List<DeviceToken>> listSessions() async => _seed.sessions;
-
-  @override
-  Future<void> revokeSession(String id) async {
-    _seed.sessions.removeWhere((s) => s.id == id);
-    await onChanged?.call();
   }
 
   @override

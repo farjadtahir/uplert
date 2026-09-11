@@ -518,6 +518,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get formStepAdvanced => 'Advanced';
 
   @override
+  String get formSectionTarget => 'What to monitor';
+
+  @override
+  String get formSectionTargetHint =>
+      'Give it a name and the address to check.';
+
+  @override
+  String get formSectionOrganisation => 'Organisation';
+
+  @override
+  String formStepCounter(int current, int total) {
+    return 'Step $current of $total';
+  }
+
+  @override
   String get monitorName => 'Name';
 
   @override
