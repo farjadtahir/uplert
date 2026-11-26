@@ -88,3 +88,6 @@ app.*.map.json
 
 # Golden test failure artifacts
 **/test/**/failures/
+
+# Local agent/tooling settings
+.claude/settings.local.json
