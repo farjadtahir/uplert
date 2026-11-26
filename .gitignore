@@ -85,3 +85,6 @@ app.*.map.json
 
 # VS Code
 .vscode/
+
+# Golden test failure artifacts
+**/test/**/failures/
